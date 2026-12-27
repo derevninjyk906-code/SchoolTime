@@ -323,7 +323,7 @@ class MenuViewModel(
     fun shareCurrentLocalRota(context: Context) {
         val selection = currentSelection
         if (selection?.type != MenuSelectionType.LOCAL_FILE) {
-            Toast.makeText(context, "Only local rotas can be shared as files.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Only local timetable files can be shared.", Toast.LENGTH_SHORT).show()
             return
         }
         val sourceUri = runCatching { Uri.parse(selection.reference) }.getOrNull()
@@ -417,7 +417,7 @@ class MenuViewModel(
     fun submitPastedJson(rawInput: String) {
         val trimmed = rawInput.trim()
         if (trimmed.isBlank()) {
-            _uiState.update { it.copy(setupMessage = SetupMessage("Paste rota JSON to continue.", true)) }
+            _uiState.update { it.copy(setupMessage = SetupMessage("Paste timetable JSON to continue.", true)) }
             return
         }
         viewModelScope.launch {
@@ -453,11 +453,11 @@ class MenuViewModel(
             .fold(
                 onSuccess = { null },
                 onFailure = { error ->
-                    if (error is IllegalArgumentException && error.message?.startsWith("The rota file is missing") == true) {
+                    if (error is IllegalArgumentException && error.message?.startsWith("The timetable has some problems") == true) {
                         "That shared link downloaded, but the rota has validation issues:\n" +
                             error.message.orEmpty().substringAfter('\n', "")
                     } else {
-                        "That shared link downloaded, but it isn't valid SchoolTime schedule JSON. Check the link points directly to a schema 0.3 rota file."
+                        "That shared link downloaded, but it isn't valid SchoolTime schedule JSON. Check the link points directly to a schema 1.0 timetable file."
                     }
                 }
             )
@@ -887,10 +887,10 @@ private fun nextPastedRotaFile(directory: File): File {
 
 private fun formatImportValidationError(error: Throwable): String {
     val message = error.message.orEmpty()
-    return if (error is IllegalArgumentException && message.startsWith("The rota file is missing")) {
+    return if (error is IllegalArgumentException && message.startsWith("The timetable has some problems")) {
         "That pasted rota has validation issues:\n${message.substringAfter('\n', "")}"
     } else {
-        "That pasted text isn't valid SchoolTime schedule JSON. Check it is a schema 0.3 rota object and try again."
+        "That pasted text isn't valid SchoolTime schedule JSON. Check it is a schema 1.0 timetable object and try again."
     }
 }
 
