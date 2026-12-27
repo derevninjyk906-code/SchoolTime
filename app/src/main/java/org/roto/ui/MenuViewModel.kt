@@ -163,7 +163,7 @@ class MenuViewModel(
     }
 
     private fun writeJsonToDownloads(app: Application, targetName: String, contents: String): MirrorFileResult {
-        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/Roto/"
+        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/SchoolTime/"
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = app.contentResolver
             resolver.delete(
@@ -186,20 +186,20 @@ class MenuViewModel(
             MirrorFileResult(
                 uriString = uri.toString(),
                 displayName = targetName,
-                locationHint = "Downloads/Roto/$targetName"
+                locationHint = "Downloads/SchoolTime/$targetName"
             )
         } else {
             @Suppress("DEPRECATION")
             val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
                 ?: throw IllegalStateException("Public Downloads directory unavailable.")
-            val rotoDir = File(downloadsDir, "Roto").apply { if (!exists()) mkdirs() }
+            val rotoDir = File(downloadsDir, "SchoolTime").apply { if (!exists()) mkdirs() }
             val target = File(rotoDir, targetName)
             target.writeText(contents)
             MediaScannerConnection.scanFile(app, arrayOf(target.absolutePath), arrayOf("application/json"), null)
             MirrorFileResult(
                 uriString = Uri.fromFile(target).toString(),
                 displayName = targetName,
-                locationHint = "Downloads/Roto/$targetName"
+                locationHint = "Downloads/SchoolTime/$targetName"
             )
         }
     }
@@ -213,7 +213,7 @@ class MenuViewModel(
 
     private fun copySample(app: Application, sampleName: String): SampleCopyOutcome {
         val targetName = sampleName.substringAfterLast('/')
-        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/Roto/"
+        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/SchoolTime/"
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = app.contentResolver
             resolver.delete(
@@ -234,7 +234,7 @@ class MenuViewModel(
                 } ?: throw IllegalStateException("Unable to open Downloads output stream.")
             }
             SampleCopyOutcome(
-                locationHint = "Downloads/Roto/$targetName",
+                locationHint = "Downloads/SchoolTime/$targetName",
                 selection = MenuSelection(
                     type = MenuSelectionType.LOCAL_FILE,
                     reference = uri.toString(),
@@ -245,14 +245,14 @@ class MenuViewModel(
             @Suppress("DEPRECATION")
             val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
                 ?: throw IllegalStateException("Public Downloads directory unavailable.")
-            val rotoDir = File(downloadsDir, "Roto").apply { if (!exists()) mkdirs() }
+            val rotoDir = File(downloadsDir, "SchoolTime").apply { if (!exists()) mkdirs() }
             val target = File(rotoDir, targetName)
             app.assets.open("sample_rotas/$sampleName").use { input ->
                 target.outputStream().use { output -> input.copyTo(output) }
             }
             MediaScannerConnection.scanFile(app, arrayOf(target.absolutePath), arrayOf("application/json"), null)
             SampleCopyOutcome(
-                locationHint = "Downloads/Roto/$targetName",
+                locationHint = "Downloads/SchoolTime/$targetName",
                 selection = MenuSelection(
                     type = MenuSelectionType.LOCAL_FILE,
                     reference = Uri.fromFile(target).toString(),
@@ -336,7 +336,7 @@ class MenuViewModel(
             Toast.makeText(context, "Unable to share this rota.", Toast.LENGTH_SHORT).show()
             return
         }
-        val subject = selection.displayName?.takeIf { it.isNotBlank() } ?: "Roto rota"
+        val subject = selection.displayName?.takeIf { it.isNotBlank() } ?: "SchoolTime schedule"
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "application/json"
             putExtra(Intent.EXTRA_STREAM, shareUri)
@@ -439,7 +439,7 @@ class MenuViewModel(
                 _uiState.update {
                     it.copy(
                         setupMessage = SetupMessage(
-                            error.message ?: "That pasted text isn't valid Roto JSON.",
+                            error.message ?: "That pasted text isn't valid SchoolTime schedule JSON.",
                             true
                         )
                     )
@@ -457,7 +457,7 @@ class MenuViewModel(
                         "That shared link downloaded, but the rota has validation issues:\n" +
                             error.message.orEmpty().substringAfter('\n', "")
                     } else {
-                        "That shared link downloaded, but it isn't valid Roto JSON. Check the link points directly to a schema 0.3 rota file."
+                        "That shared link downloaded, but it isn't valid SchoolTime schedule JSON. Check the link points directly to a schema 0.3 rota file."
                     }
                 }
             )
@@ -927,7 +927,7 @@ private fun formatImportValidationError(error: Throwable): String {
     return if (error is IllegalArgumentException && message.startsWith("The rota file is missing")) {
         "That pasted rota has validation issues:\n${message.substringAfter('\n', "")}"
     } else {
-        "That pasted text isn't valid Roto JSON. Check it is a schema 0.3 rota object and try again."
+        "That pasted text isn't valid SchoolTime schedule JSON. Check it is a schema 0.3 rota object and try again."
     }
 }
 
