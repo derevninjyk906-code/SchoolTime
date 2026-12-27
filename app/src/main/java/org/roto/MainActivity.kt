@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
             val themeOption = themeState.option
             val themeMode = themeState.mode
             val applySystemPadding = themeState.applySystemPadding
-            RotoTheme(themeOption, themeMode) {
+            SchoolTimeTheme(themeOption, themeMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val RotoLightColorScheme = lightColorScheme(
+private val SchoolTimeLightColorScheme = lightColorScheme(
     primary = Color(0xFF00BF93),
     onPrimary = Color(0xFF00382B),
     secondary = Color(0xFF3D595D),
@@ -80,7 +80,7 @@ private val RotoLightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun RotoTheme(
+fun SchoolTimeTheme(
     themeOption: ThemeOption,
     themeMode: ThemeMode,
     content: @Composable () -> Unit
@@ -101,9 +101,9 @@ private fun colorSchemeFor(option: ThemeOption, mode: ThemeMode, systemDark: Boo
         ThemeMode.DARK -> true
     }
     return when (option) {
-        ThemeOption.SYSTEM -> if (isDark) RotoDarkColorScheme else RotoLightColorScheme
-        ThemeOption.LIGHT -> RotoLightColorScheme
-        ThemeOption.DARK -> RotoDarkColorScheme
+        ThemeOption.SYSTEM -> if (isDark) SchoolTimeDarkColorScheme else SchoolTimeLightColorScheme
+        ThemeOption.LIGHT -> SchoolTimeLightColorScheme
+        ThemeOption.DARK -> SchoolTimeDarkColorScheme
         ThemeOption.FOREST -> if (isDark) ForestDarkColorScheme else ForestLightColorScheme
         ThemeOption.SUNSET -> if (isDark) SunsetDarkColorScheme else SunsetLightColorScheme
         ThemeOption.OCEAN -> if (isDark) OceanDarkColorScheme else OceanLightColorScheme
@@ -113,7 +113,7 @@ private fun colorSchemeFor(option: ThemeOption, mode: ThemeMode, systemDark: Boo
     }
 }
 
-private val RotoDarkColorScheme = darkColorScheme(
+private val SchoolTimeDarkColorScheme = darkColorScheme(
     primary = Color(0xFF9AAEFF),
     onPrimary = Color(0xFF101A35),
     secondary = Color(0xFFB7C2E8),
