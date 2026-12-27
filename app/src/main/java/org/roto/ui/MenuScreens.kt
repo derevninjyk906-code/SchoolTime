@@ -448,13 +448,13 @@ private fun SetupState(
                             onChooseFile()
                         }
                     }
-                ) { Text("Load now") }
+                ) { Text("Открыть") }
             },
             dismissButton = {
-                TextButton(onClick = onDismissSamplePrompt) { Text("Later") }
+                TextButton(onClick = onDismissSamplePrompt) { Text("Позже") }
             },
-            title = { Text("Sample copied") },
-            text = { Text("Open ${prompt.locationHint} now?") }
+            title = { Text("Пример сохранён") },
+            text = { Text("Открыть файл: ${prompt.locationHint}?") }
         )
     }
 
@@ -471,55 +471,87 @@ private fun SetupState(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = 20.dp, vertical = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground),
-            contentDescription = null,
-            modifier = Modifier.size(108.dp)
-        )
-
-        val sourceText = if (sourceLabel == "No schedule selected") {
-            "No schedule loaded yet"
-        } else {
-            "Current schedule: $sourceLabel"
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                contentDescription = "SchoolTime",
+                modifier = Modifier.size(64.dp)
+            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    "SCHOOLTIME",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Твоё расписание",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Учёба — без путаницы.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
-        Text(
-            text = sourceText,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
-
-        Button(
-            onClick = onChooseFile,
-            modifier = Modifier.fillMaxWidth()
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
         ) {
-            Text("Load schedule file")
-        }
-
-        Button(
-            onClick = onUseSharedLink,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Use shared link")
-        }
-
-        Button(
-            onClick = onPasteJson,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Paste JSON")
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "НАЧАТЬ",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Добавь расписание",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Загрузи JSON-файл, вставь данные вручную или добавь ссылку. После импорта расписание будет доступно офлайн.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Button(
+                    onClick = onChooseFile,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Импортировать файл")
+                }
+                OutlinedActionButton(
+                    label = "Вставить JSON",
+                    onClick = onPasteJson
+                )
+                OutlinedActionButton(
+                    label = "Добавить ссылку",
+                    onClick = onUseSharedLink
+                )
+            }
         }
 
         currentSelectionLabel?.let { label ->
             val cardInteraction = remember { MutableInteractionSource() }
             val (statusText, statusColor) = buildRemoteStatusDisplay(remoteStatus, sourceType)
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(
@@ -530,112 +562,121 @@ private fun SetupState(
                     )
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Loaded schedule",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (sourceType == MenuSelectionType.REMOTE_LINK && !remoteUrl.isNullOrBlank()) {
-                            ShareCopyButtons(
-                                url = remoteUrl,
-                                padding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
-                            )
-                        }
-                            if (sourceType == MenuSelectionType.LOCAL_FILE) {
-                                IconButton(onClick = onShareCurrentLocal, modifier = Modifier.size(32.dp)) {
-                                    Icon(imageVector = Icons.Filled.Share, contentDescription = "Share schedule file")
-                                }
-                            }
-                            IconButton(onClick = onRenameCurrent, modifier = Modifier.size(32.dp)) {
-                                Icon(imageVector = Icons.Filled.Edit, contentDescription = "Rename")
-                            }
-                            IconButton(onClick = onReload, modifier = Modifier.size(32.dp)) {
-                                Icon(imageVector = Icons.Filled.Refresh, contentDescription = "Reload local copy")
-                            }
-                            if (sourceType == MenuSelectionType.REMOTE_LINK) {
-                                TextButton(
-                                    onClick = onFetchRemote,
-                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text("Fetch", style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                            TextButton(
-                                onClick = onClearMenu,
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                            ) {
-                                Text("✕", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
                     Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium,
+                        "УЖЕ ДОБАВЛЕНО",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    Text(statusText, style = MaterialTheme.typography.bodySmall, color = statusColor)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (sourceType == MenuSelectionType.REMOTE_LINK && !remoteUrl.isNullOrBlank()) {
+                            ShareCopyButtons(url = remoteUrl)
+                        }
+                        if (sourceType == MenuSelectionType.LOCAL_FILE) {
+                            IconButton(onClick = onShareCurrentLocal) {
+                                Icon(Icons.Filled.Share, contentDescription = "Поделиться файлом")
+                            }
+                        }
+                        IconButton(onClick = onRenameCurrent) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Переименовать")
+                        }
+                        IconButton(onClick = onReload) {
+                            Icon(Icons.Filled.Refresh, contentDescription = "Обновить")
+                        }
+                        if (sourceType == MenuSelectionType.REMOTE_LINK) {
+                            TextButton(onClick = onFetchRemote) { Text("Загрузить") }
+                        }
+                        TextButton(onClick = onClearMenu) { Text("Убрать") }
+                    }
                     Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = statusColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        "Нажми, чтобы открыть расписание",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
         }
 
         if (recentRotas.isNotEmpty()) {
-            RecentRotasList(
-                recentRotas = recentRotas,
-                limit = recentLimit,
-                onOpenRecent = onOpenRecent
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Недавно открытые", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                RecentRotasList(
+                    recentRotas = recentRotas,
+                    limit = recentLimit,
+                    onOpenRecent = onOpenRecent
+                )
+            }
         }
 
-        Button(
-            onClick = { showInstructions = true },
-            modifier = Modifier.fillMaxWidth()
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
-            Text("Instructions & sample schedules")
-        }
-        TextButton(
-            onClick = onOpenSettings,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Settings")
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Нужен пример или помощь?", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Открой образец расписания или скопируй инструкцию для AI.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedActionButton(
+                    label = "Примеры и инструкция",
+                    onClick = { showInstructions = true }
+                )
+            }
         }
 
         message?.let {
             val color = if (it.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             Card(
-                colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f)),
+                colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.10f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = it.text,
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(14.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = color
                 )
             }
         }
 
+        TextButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
+            Text("Настройки")
+        }
         TipJarLinks()
         LegalLinks()
+    }
+}
+
+@Composable
+private fun OutlinedActionButton(
+    label: String,
+    onClick: () -> Unit
+) {
+    androidx.compose.material3.OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(label)
     }
 }
 
@@ -728,10 +769,9 @@ private fun MenuContent(
         ?: "SchoolTime"
     var showBrowse by remember { mutableStateOf(false) }
     val weekCardBringIntoView = remember { BringIntoViewRequester() }
-    val todayLabel = remember {
-        LocalDate.now().format(
-            DateTimeFormatter.ofPattern("EEEE, d MMMM", LocalLocale.current.platformLocale)
-        )
+    val platformLocale = LocalLocale.current.platformLocale
+    val todayLabel = remember(platformLocale) {
+        LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", platformLocale))
     }
 
     LaunchedEffect(state.weekMenus.size) {
