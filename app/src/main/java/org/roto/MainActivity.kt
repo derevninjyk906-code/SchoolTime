@@ -114,19 +114,19 @@ private fun colorSchemeFor(option: ThemeOption, mode: ThemeMode, systemDark: Boo
 }
 
 private val RotoDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF66E6C7),
-    onPrimary = Color(0xFF00241C),
-    secondary = Color(0xFF7BA3A8),
-    onSecondary = Color(0xFF0C1B1D),
-    tertiary = Color(0xFF84C5E3),
-    onTertiary = Color(0xFF00141E),
-    background = Color(0xFF0E1A1D),
-    onBackground = Color(0xFFE3F0EE),
-    surface = Color(0xFF152629),
-    onSurface = Color(0xFFE3F0EE),
-    surfaceVariant = Color(0xFF234244),
-    onSurfaceVariant = Color(0xFFC2D7D6),
-    outline = Color(0xFF4B6A6E)
+    primary = Color(0xFF9AAEFF),
+    onPrimary = Color(0xFF101A35),
+    secondary = Color(0xFFB7C2E8),
+    onSecondary = Color(0xFF202944),
+    tertiary = Color(0xFF8FD3FF),
+    onTertiary = Color(0xFF08263A),
+    background = Color(0xFF090B10),
+    onBackground = Color(0xFFE9ECF5),
+    surface = Color(0xFF11151E),
+    onSurface = Color(0xFFE9ECF5),
+    surfaceVariant = Color(0xFF1C2330),
+    onSurfaceVariant = Color(0xFFC3CADB),
+    outline = Color(0xFF46516A)
 )
 
 private val ForestLightColorScheme = lightColorScheme(
