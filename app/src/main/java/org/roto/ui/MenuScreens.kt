@@ -1476,38 +1476,26 @@ private fun InstructionsDialog(
 private fun FormatInfoCard() {
     val exampleJson = """
         {
-          "schema_version": "0.3",
-          "rota_name": "Your Rota Name",
-          "notes": ["Optional reminders"],
-          "special_events": {
-            "2025-10-20": "Special Event: World Book Day costumes today"
-          },
-          "cycle": {
-            "repeat": {
-              "start_date": "2025-09-01",
-              "start_week_id": "Week 1"
+          "schema_version": "1.0",
+          "school_name": "My School",
+          "notes": ["Bring sports kit on Wednesday"],
+          "days": {
+            "monday": {
+              "slots": [
+                { "label": "1", "subject": "Mathematics", "start_time": "08:30", "end_time": "09:15", "room": "204" },
+                { "label": "2", "subject": "Russian", "start_time": "09:25", "end_time": "10:10" },
+                { "label": "3", "subject": "History", "start_time": "10:25", "end_time": "11:10" }
+              ]
             },
-            "weeks": [
-              {
-                "week_id": "Week 1",
-                "week_commencing": ["2025-09-01"],
-                "days": {
-                  "monday": {
-                    "slots": [
-                      { "label": "Option 1", "text": "Activity or meal name" },
-                      { "label": "Option 2", "text": "Alternative option", "tags": ["optional tag"] }
-                    ],
-                    "notes": ["Optional day-specific note"]
-                  }
-                }
-              }
-            ]
-          },
-          "overrides": {
-            "2025-10-20": {
-              "closed": true,
-              "reason": "No rota today (holiday)"
-            }
+            "tuesday": {
+              "slots": [
+                { "label": "1", "subject": "English", "start_time": "08:30", "end_time": "09:15" },
+                { "label": "2", "subject": "Physics", "start_time": "09:25", "end_time": "10:10" }
+              ]
+            },
+            "wednesday": { "slots": [] },
+            "thursday": { "slots": [] },
+            "friday": { "slots": [] }
           }
         }
     """.trimIndent()
@@ -1612,9 +1600,7 @@ private fun DayDetails(
 
         if (showWeekMetadata) {
             val metadata = buildList {
-                menu.weekId?.let { add("Pattern: $it") }
-                menu.weekCommencing?.let { add("WC $it") }
-                add("Source: ${formatSource(menu.source)}")
+                add(formatSource(menu.source))
             }
             if (metadata.isNotEmpty()) {
                 Text(
@@ -1669,8 +1655,24 @@ private fun SlotRow(slot: SlotEntry, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(text = slot.label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-        Text(text = slot.text, style = MaterialTheme.typography.bodyMedium)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "${slot.label}. ${slot.text}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = "${slot.startTime}–${slot.endTime}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        slot.room?.takeIf { it.isNotBlank() }?.let {
+            Text("Room: $it", style = MaterialTheme.typography.bodySmall)
+        }
+        slot.teacher?.takeIf { it.isNotBlank() }?.let {
+            Text("Teacher: $it", style = MaterialTheme.typography.bodySmall)
+        }
         if (slot.tags.isNotEmpty()) {
             Text(
                 text = "Tags: ${slot.tags.joinToString()}",
@@ -1683,8 +1685,7 @@ private fun SlotRow(slot: SlotEntry, modifier: Modifier = Modifier) {
 
 private fun formatSource(source: DayDataSource): String =
     when (source) {
-        DayDataSource.ROTATION -> "Rotation"
-        DayDataSource.OVERRIDE -> "Override"
+        DayDataSource.WEEKLY -> "Weekly timetable"
     }
 
 private fun deriveRecentLabel(recent: RecentRota): String =
