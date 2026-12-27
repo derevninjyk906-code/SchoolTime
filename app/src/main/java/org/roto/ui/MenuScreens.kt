@@ -754,13 +754,11 @@ private fun MenuContent(
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
-        Image(
-            painter = painterResource(id = R.drawable.roto_long_banner),
-            contentDescription = null,
-            modifier = Modifier
-                .width(180.dp)
-                .height(54.dp)
-                .align(Alignment.CenterHorizontally)
+        Text(
+            text = "SCHOOLTIME",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.tertiary,
+            fontWeight = FontWeight.Bold
         )
 
         SourceControls(
