@@ -239,7 +239,7 @@ fun MenuScreen(
             dismissButton = {
                 TextButton(onClick = { showRenameCurrent = false }) { Text("Cancel") }
             },
-            title = { Text("Rename rota") },
+            title = { Text("Rename schedule") },
             text = {
                 OutlinedTextField(
                     value = renameCurrentText,
@@ -290,7 +290,7 @@ fun MenuScreen(
                 renameCurrentText = state.selectedSourceLabel.orEmpty()
                 showRenameCurrent = true
             },
-            currentSelectionLabel = state.selectedSourceLabel.takeUnless { it == "No rota selected" },
+            currentSelectionLabel = state.selectedSourceLabel.takeUnless { it == "No schedule selected" },
             sourceLabel = state.selectedSourceLabel,
             sourceType = state.selectedSourceType,
             remoteUrl = state.remoteUrl,
@@ -395,7 +395,7 @@ private fun LoadingState(modifier: Modifier = Modifier) {
     ) {
         CircularProgressIndicator()
         Spacer(modifier = Modifier.height(12.dp))
-        Text("Loading rota…")
+        Text("Loading schedule…")
     }
 }
 
@@ -476,15 +476,15 @@ private fun SetupState(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Image(
-            painter = painterResource(id = R.drawable.logo_roto),
+            painter = painterResource(id = R.drawable.ic_launcher_foreground),
             contentDescription = null,
             modifier = Modifier.size(108.dp)
         )
 
-        val sourceText = if (sourceLabel == "No rota selected") {
-            "No rota loaded yet"
+        val sourceText = if (sourceLabel == "No schedule selected") {
+            "No schedule loaded yet"
         } else {
-            "Current rota: $sourceLabel"
+            "Current schedule: $sourceLabel"
         }
 
         Text(
@@ -497,7 +497,7 @@ private fun SetupState(
             onClick = onChooseFile,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Load rota file")
+            Text("Load schedule file")
         }
 
         Button(
@@ -541,7 +541,7 @@ private fun SetupState(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Loaded rota",
+                            text = "Loaded schedule",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -554,7 +554,7 @@ private fun SetupState(
                         }
                             if (sourceType == MenuSelectionType.LOCAL_FILE) {
                                 IconButton(onClick = onShareCurrentLocal, modifier = Modifier.size(32.dp)) {
-                                    Icon(imageVector = Icons.Filled.Share, contentDescription = "Share rota file")
+                                    Icon(imageVector = Icons.Filled.Share, contentDescription = "Share schedule file")
                                 }
                             }
                             IconButton(onClick = onRenameCurrent, modifier = Modifier.size(32.dp)) {
@@ -610,7 +610,7 @@ private fun SetupState(
             onClick = { showInstructions = true },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Instructions & sample rotas")
+            Text("Instructions & sample schedules")
         }
         TextButton(
             onClick = onOpenSettings,
@@ -723,9 +723,9 @@ private fun MenuContent(
     modifier: Modifier = Modifier
 ) {
     val appTitle = state.selectedSourceLabel
-        .takeUnless { it.isNullOrBlank() || it == "No rota selected" }
+        .takeUnless { it.isNullOrBlank() || it == "No schedule selected" }
         ?: state.rotaName.takeUnless { it.isBlank() }
-        ?: "Roto"
+        ?: "SchoolTime"
     val scrollState = rememberScrollState()
     var showBrowse by remember { mutableStateOf(false) }
     val weekCardBringIntoView = remember { BringIntoViewRequester() }
@@ -772,7 +772,7 @@ private fun MenuContent(
             onReload = onReload,
             onFetchRemote = onFetchRemote,
             onShareCurrentLocal = onShareCurrentLocal,
-            showClear = state.selectedSourceLabel != "No rota selected",
+            showClear = state.selectedSourceLabel != "No schedule selected",
             onClearMenu = onBackToSetup,
             onRenameCurrent = onRenameCurrent,
             onOpenSettings = null
@@ -799,7 +799,7 @@ private fun MenuContent(
                 .padding(top = 0.dp)
         ) {
             Text(
-                text = "Today's Rota",
+                text = "Today's Schedule",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -811,10 +811,10 @@ private fun MenuContent(
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                     borderColor = MaterialTheme.colorScheme.tertiary
                 )
-            } ?: Text("No rota recorded for today.")
+            } ?: Text("No schedule recorded for today.")
 
             Text(
-                text = "Tomorrow's Rota",
+                text = "Tomorrow's Schedule",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -826,7 +826,7 @@ private fun MenuContent(
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     borderColor = MaterialTheme.colorScheme.secondary
                 )
-            } ?: Text("No rota recorded for tomorrow.")
+            } ?: Text("No schedule recorded for tomorrow.")
         }
 
         if (state.globalNotes.isNotEmpty()) {
@@ -845,7 +845,7 @@ private fun MenuContent(
                         onClearWeek()
                     }
                 }) {
-                    Text(if (showBrowse) "Hide full rota" else "Browse full rota")
+                    Text(if (showBrowse) "Hide full schedule" else "Browse full schedule")
                 }
                 TextButton(onClick = onCopyInstructions) {
                     Text("Copy AI instructions")
@@ -897,7 +897,7 @@ private fun SourceControls(
     val compactButtonHeight = Modifier.heightIn(min = 32.dp)
     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         Text(
-            text = "Rota source: $selectedSourceLabel",
+            text = "Schedule source: $selectedSourceLabel",
             style = MaterialTheme.typography.bodySmall
         )
         Row(
@@ -953,7 +953,7 @@ private fun SourceControls(
                                 onClick = onShareCurrentLocal,
                                 modifier = compactButtonHeight.then(Modifier.size(32.dp))
                             ) {
-                                Icon(imageVector = Icons.Filled.Share, contentDescription = "Share rota file")
+                                Icon(imageVector = Icons.Filled.Share, contentDescription = "Share schedule file")
                             }
                         }
                         if (showClear) {
@@ -972,7 +972,7 @@ private fun SourceControls(
                     onClick = onChooseFile,
                     contentPadding = refreshPadding,
                     modifier = Modifier.heightIn(min = 36.dp)
-                ) { Text("Load rota file") }
+                ) { Text("Load schedule file") }
                 Button(
                     onClick = onUseSharedLink,
                     contentPadding = refreshPadding,
@@ -1078,15 +1078,15 @@ private fun SharedLinkDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Paste a GitHub Gist link (page or raw) or any HTTPS URL that returns JSON. We'll fetch it, mirror the file into Downloads/Roto, and keep it available offline.",
+                    text = "Paste a GitHub Gist link (page or raw) or any HTTPS URL that returns JSON. We'll fetch it, mirror the file into Downloads/SchoolTime, and keep it available offline.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    label = { Text("Shared rota link") },
+                    label = { Text("Shared schedule link") },
                     singleLine = true,
-                    placeholder = { Text("https://gist.githubusercontent.com/.../raw/rota.json") },
+                    placeholder = { Text("https://gist.githubusercontent.com/.../raw/schedule.json") },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -1107,7 +1107,7 @@ private fun PasteJsonDialog(
                 onClick = {
                     onSubmit(rawJson)
                 }
-            ) { Text("Save rota") }
+            ) { Text("Save schedule") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancel") }
@@ -1116,13 +1116,13 @@ private fun PasteJsonDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Paste a complete Roto schema JSON object. Roto will validate it and save it as a local rota.",
+                    text = "Paste a complete SchoolTime schema JSON object. SchoolTime will validate it and save it as a local schedule.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 OutlinedTextField(
                     value = rawJson,
                     onValueChange = { rawJson = it },
-                    label = { Text("Rota JSON") },
+                    label = { Text("Schedule JSON") },
                     placeholder = { Text("{ \"schema_version\": \"0.3\", ... }") },
                     minLines = 8,
                     maxLines = 14,
@@ -1203,7 +1203,7 @@ private fun shareLink(context: Context, url: String) {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, url)
     }
-    context.startActivity(Intent.createChooser(intent, "Share rota link"))
+    context.startActivity(Intent.createChooser(intent, "Share schedule link"))
 }
 
 @Composable
@@ -1214,7 +1214,7 @@ private fun RecentListSettings(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "Recent rotas",
+            text = "Recent schedules",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold
         )
@@ -1372,7 +1372,7 @@ private fun InstructionsDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) { Text("Done") }
         },
-        title = { Text("Get a rota file") },
+        title = { Text("Get a schedule file") },
         text = {
             Column(
                 modifier = Modifier
@@ -1396,7 +1396,7 @@ private fun InstructionsDialog(
                 ) {
                     Text("Jump to Quick Start")
                 }
-                Text("This app can help you build a rota or weekly schedule.")
+                Text("This app can help you build a schedule or weekly schedule.")
                 Text("I originally wrote it to display a weekly school dinner menu, but realised it’s useful for many schedules such as:")
                 val examples = listOf(
                     "Garbage collection days.",
@@ -1407,17 +1407,17 @@ private fun InstructionsDialog(
                 examples.forEach { example ->
                     Text("- $example")
                 }
-                Text("The rota schema (a JSON structure) can be created by hand, but it’s much faster and easier to ask an AI to build it for you. Copy the helper prompt below, paste it into your favorite AI (ChatGPT, Gemini etc), then follow its instructions—I’ve tested this with photos, text docs, and simple chats.")
-                Text("At the end of the conversation the AI will provide text output (the rota file contents). You can paste that JSON straight into Roto, or save it as a file if you want an external copy.")
+                Text("The schedule schema (a JSON structure) can be created by hand, but it’s much faster and easier to ask an AI to build it for you. Copy the helper prompt below, paste it into your favorite AI (ChatGPT, Gemini etc), then follow its instructions—I’ve tested this with photos, text docs, and simple chats.")
+                Text("At the end of the conversation the AI will provide text output (the schedule file contents). You can paste that JSON straight into SchoolTime, or save it as a file if you want an external copy.")
                 Text("If you save a file, you can load it in the app, share it with others, or post it to a website and share the link (I recommend GitHub Gist).")
-                Text("The \"Copy Prompt\" button remains available even after you’ve loaded a rota. Use it any time you want AI to tweak an existing file: paste the current rota file contents into the AI prompt, describe the changes you want, and repeat as needed.")
-                Text("Please double-check any rota details an AI generates—AI can get things wrong. If something looks off, ask the AI to fix it, save the updated file (keep the same name), and then tap Reload or Fetch in Roto.")
+                Text("The \"Copy Prompt\" button remains available even after you’ve loaded a schedule. Use it any time you want AI to tweak an existing file: paste the current schedule file contents into the AI prompt, describe the changes you want, and repeat as needed.")
+                Text("Please double-check any schedule details an AI generates—AI can get things wrong. If something looks off, ask the AI to fix it, save the updated file (keep the same name), and then tap Reload or Fetch in SchoolTime.")
                 Text(
-                    text = "NOTE: Alone, Roto is private and offline, It is your choice to use an AI to help build a rota file, it is also your choice how you share the file to others. This app collects no data.",
+                    text = "NOTE: Alone, SchoolTime is private and offline, It is your choice to use an AI to help build a schedule file, it is also your choice how you share the file to others. This app collects no data.",
                     color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.bodyMedium
                 )
-                Text("RECOMMENDATION: Add the Roto widget! so you can instantly see what is upcoming, no need to open the app.")
+                Text("RECOMMENDATION: Add the SchoolTime widget! so you can instantly see what is upcoming, no need to open the app.")
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1434,9 +1434,9 @@ private fun InstructionsDialog(
                         Text("Copy helper prompt")
                     }
                     Text("2) Open your favourite AI and paste the prompt into it.")
-                    Text("3) Follow the AI’s instructions to build your rota file.")
+                    Text("3) Follow the AI’s instructions to build your schedule file.")
                     Text("4) Copy the JSON output.")
-                    Text("5) Open Roto again and tap \"Paste JSON\", or save it to Downloads and load it as a file.")
+                    Text("5) Open SchoolTime again and tap \"Paste JSON\", or save it to Downloads and load it as a file.")
                     TextButton(onClick = { showSchema = !showSchema }) {
                         Text(if (showSchema) "Hide JSON schema" else "Show JSON schema")
                     }
@@ -1445,7 +1445,7 @@ private fun InstructionsDialog(
                     }
                 }
                 if (sampleFiles.isNotEmpty()) {
-                    Text("Want to see the app in action or tweak a rota by hand? Copy one of these sample files to your Downloads folder, then load it in Roto.")
+                    Text("Want to see the app in action or tweak a schedule by hand? Copy one of these sample files to your Downloads folder, then load it in SchoolTime.")
                     Text(
                         text = "Sample Files:",
                         style = MaterialTheme.typography.titleSmall,
@@ -1465,7 +1465,7 @@ private fun InstructionsDialog(
                         }
                     }
                     Text(
-                        text = "Samples are copied into Downloads/Roto. You can load them immediately or tap \"Load rota file\" later to select them manually.",
+                        text = "Samples are copied into Downloads/SchoolTime. You can load them immediately or tap \"Load schedule file\" later to select them manually.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -1524,7 +1524,7 @@ private fun FormatInfoCard() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("What the rota file looks like", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text("What the schedule file looks like", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             SelectionContainer {
                 Text(
                     text = exampleJson,
@@ -1599,7 +1599,7 @@ private fun DayDetails(
             if (menu.slots.isNotEmpty()) {
                 menu.slots.forEach { slot -> SlotRow(slot) }
             } else {
-                Text("No rota slots recorded.", style = MaterialTheme.typography.bodyMedium)
+                Text("No schedule slots recorded.", style = MaterialTheme.typography.bodyMedium)
             }
         }
 
@@ -1771,7 +1771,7 @@ private fun BrowseWeeksSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            text = "Browse rota weeks",
+            text = "Browse schedule weeks",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
@@ -1878,7 +1878,7 @@ private fun WeekMenuCard(weekMenu: WeekMenu, modifier: Modifier = Modifier) {
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Text("No rota recorded for this day.", style = MaterialTheme.typography.bodyMedium)
+                        Text("No schedule recorded for this day.", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 if (index != weekMenu.days.lastIndex) {
