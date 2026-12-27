@@ -40,7 +40,7 @@ SchoolTime is an offline, privacy-first Android app that answers one simple ques
    - You can also, manual edit a json rota file, select a sample rota and edit it `app/src/main/assets/sample_rotas`.
 3. **Load the rota file**
    - Save the helper’s reply (for example `SchoolTimeRota.json`).
-   - In the app tap **Load rota file** and choose it, (There is also a default file name that will be checked for `Android/data/com.schooltime.app/files/Download/SchoolTimeRota.json` , this can help sharing out a rota file to just work straight away without the need to load it).
+   - In the app tap **Load schedule file** and choose it, (There is also a default file name that will be checked for `Downloads/SchoolTime/SchoolTimeSchedule.json` , this can help sharing out a rota file to just work straight away without the need to load it).
 4. **Browse the rota**
    - The home screen shows today and tomorrow at a glance.
    - Even though the app focuses on quick today/tomorrow views, you can open **Browse rota weeks** to inspect any upcoming week’s cycle.
