@@ -2,7 +2,6 @@ package org.roto.domain
 
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.roto.data.RotoJsonParser
@@ -30,13 +29,11 @@ class MenuRotationTest {
     @Test
     fun `returns fixed Monday lessons without looking at calendar week`() {
         val data = RotoJsonParser.parse(timetableJson)
-        val first = getMenuForDate(data, LocalDate.parse("2026-01-05"))
-        val later = getMenuForDate(data, LocalDate.parse("2032-04-19"))
+        val first = requireNotNull(getMenuForDate(data, LocalDate.parse("2026-01-05")))
+        val later = requireNotNull(getMenuForDate(data, LocalDate.parse("2032-04-19")))
 
-        assertNotNull(first)
-        assertNotNull(later)
-        assertEquals("Maths", first!!.slots.first().text)
-        assertEquals(first.slots.first().text, later!!.slots.first().text)
+        assertEquals("Maths", first.slots.first().text)
+        assertEquals(first.slots.first().text, later.slots.first().text)
         assertEquals("08:30", first.slots.first().startTime)
         assertEquals("09:15", first.slots.first().endTime)
         assertNull(first.weekId)
@@ -46,10 +43,9 @@ class MenuRotationTest {
     @Test
     fun `returns empty configured day and does not rotate to another subject`() {
         val data = RotoJsonParser.parse(timetableJson)
-        val result = getMenuForDate(data, LocalDate.parse("2026-01-06"))
+        val result = requireNotNull(getMenuForDate(data, LocalDate.parse("2026-01-06")))
 
-        assertNotNull(result)
-        assertEquals(0, result!!.slots.size)
+        assertEquals(0, result.slots.size)
     }
 
     @Test
