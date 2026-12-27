@@ -21,11 +21,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.roto"
+        applicationId = "com.schooltime.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.0.10"
+        versionCode = 9
+        versionName = "1.1.0"
     }
 
     compileOptions {
@@ -44,7 +44,6 @@ android {
         }
     }
     dependenciesInfo {
-        // Disable dependency metadata signing block so F-Droid scans pass.
         includeInApk = false
         includeInBundle = false
     }
@@ -69,7 +68,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk {
-                // Generate native debug symbols ZIP for Play Console crash decoding.
                 debugSymbolLevel = "SYMBOL_TABLE"
             }
             proguardFiles(
@@ -81,14 +79,13 @@ android {
 
 }
 
-// Copy the assembled release APK to a versioned filename for release uploads.
 afterEvaluate {
     tasks.register<Copy>("copyVersionedReleaseApk") {
         val versionName = android.defaultConfig.versionName ?: "unspecified"
         dependsOn("assembleRelease")
         from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
         into(layout.buildDirectory.dir("outputs/apk/release/versioned"))
-        rename { "roto-v$versionName.apk" }
+        rename { "schooltime-v$versionName.apk" }
         mustRunAfter("createReleaseApkListingFileRedirect")
     }
     tasks.named("assembleRelease").configure {
