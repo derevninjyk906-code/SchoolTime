@@ -25,14 +25,14 @@ class ThemePreferencesDataSource(private val context: Context) {
         context.themePreferencesDataStore.data.map { prefs ->
             prefs[Keys.THEME_OPTION]
                 ?.let { runCatching { ThemeOption.valueOf(it) }.getOrNull() }
-                ?: ThemeOption.SYSTEM
+                ?: ThemeOption.DARK
         }
 
     val themeModeFlow: Flow<ThemeMode> =
         context.themePreferencesDataStore.data.map { prefs ->
             prefs[Keys.THEME_MODE]
                 ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-                ?: ThemeMode.SYSTEM
+                ?: ThemeMode.DARK
         }
 
     val applySystemPaddingFlow: Flow<Boolean> =
