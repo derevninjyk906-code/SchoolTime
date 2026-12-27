@@ -118,7 +118,7 @@ class MenuRepository(
     }
 
     companion object {
-        const val DEFAULT_DOWNLOADS_FILE_NAME = "RotoRota.json"
+        const val DEFAULT_DOWNLOADS_FILE_NAME = "SchoolTimeSchedule.json"
     }
 }
 
