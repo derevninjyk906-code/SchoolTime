@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Roto"
+rootProject.name = "SchoolTime"
 include(":app")
