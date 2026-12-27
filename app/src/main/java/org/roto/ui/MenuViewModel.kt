@@ -786,41 +786,21 @@ class MenuViewModel(
     }
 
     private fun buildWeekMenus(menuData: RotoData): List<WeekMenu> {
-        val mondays = mutableSetOf<LocalDate>()
-        menuData.cycle.weeks.forEach { week ->
-            week.weekCommencing.mapNotNull(::parseIsoDateOrNull).forEach(mondays::add)
+        val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val weekdays = (0L..4L).map { offset ->
+            val date = monday.plusDays(offset)
+            WeekMenuDay(date = date, menu = getMenuForDate(menuData, date))
         }
-
-        menuData.cycle.repeat?.let { repeat ->
-            val todayMonday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            for (offset in -1..5) {
-                mondays.add(todayMonday.plusWeeks(offset.toLong()))
-            }
-            parseIsoDateOrNull(repeat.startDate)?.let { mondays.add(it.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))) }
-        }
-
-        return mondays
-            .sorted()
-            .mapNotNull { monday ->
-                val dayResults = (0..6).map { delta ->
-                    val date = monday.plusDays(delta.toLong())
-                    WeekMenuDay(
-                        date = date,
-                        menu = getMenuForDate(menuData, date)
-                    )
-                }
-                if (dayResults.all { it.menu == null }) return@mapNotNull null
-
-                val anchorResult = dayResults.firstNotNullOfOrNull { it.menu } ?: return@mapNotNull null
-                val weekId = anchorResult.weekId ?: "Week"
-                WeekMenu(
-                    id = "${weekId}_$monday",
-                    title = buildWeekTitle(anchorResult, monday),
-                    startDate = monday,
-                    endDate = monday.plusDays(6),
-                    days = dayResults
-                )
-            }
+        if (weekdays.all { it.menu == null }) return emptyList()
+        return listOf(
+            WeekMenu(
+                id = "school-week",
+                title = "Weekly timetable",
+                startDate = monday,
+                endDate = monday.plusDays(4),
+                days = weekdays
+            )
+        )
     }
 
     private fun computeCoverageStatus(
@@ -828,24 +808,7 @@ class MenuViewModel(
         weekMenus: List<WeekMenu>,
         today: LocalDate,
         tomorrow: LocalDate
-    ): CoverageStatus? {
-        if (menuData.cycle.repeat != null) return null
-        if (weekMenus.isEmpty()) return null
-        val earliest = weekMenus.first().startDate
-        val latest = weekMenus.maxOf { it.endDate }
-
-        return when {
-            today.isBefore(earliest) -> CoverageStatus(
-                type = CoverageType.FUTURE,
-                message = "New rota begins on $earliest. Browse upcoming weeks below."
-            )
-            tomorrow.isAfter(latest) -> CoverageStatus(
-                type = CoverageType.PAST,
-                message = "This rota is old. Rotas ran until $latest. They can still be browsed below."
-            )
-            else -> null
-        }
-    }
+    ): CoverageStatus? = null
 
     private fun buildWeekTitle(result: DayResult, monday: LocalDate): String =
         result.weekId?.let { "$it · WC $monday" } ?: "WC $monday"
