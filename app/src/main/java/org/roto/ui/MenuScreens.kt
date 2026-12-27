@@ -767,208 +767,93 @@ private fun MenuContent(
         .takeUnless { it.isNullOrBlank() || it == "No schedule selected" }
         ?: state.rotaName.takeUnless { it.isBlank() }
         ?: "SchoolTime"
-    var showBrowse by remember { mutableStateOf(false) }
-    val weekCardBringIntoView = remember { BringIntoViewRequester() }
-    val platformLocale = LocalLocale.current.platformLocale
-    val todayLabel = remember(platformLocale) {
-        LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", platformLocale))
-    }
-
-    LaunchedEffect(state.weekMenus.size) {
-        if (state.weekMenus.isEmpty()) showBrowse = false
-    }
-
-    LaunchedEffect(state.selectedWeekMenu?.id, showBrowse) {
-        if (showBrowse && state.selectedWeekMenu != null) {
-            weekCardBringIntoView.bringIntoView()
-        }
-    }
+    val week = state.weekMenus.firstOrNull()
+    val locale = LocalLocale.current.platformLocale
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                contentDescription = "SchoolTime",
-                modifier = Modifier.size(58.dp)
-            )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    text = "SCHOOLTIME",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Расписание",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = todayLabel.replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "ТЕКУЩЕЕ РАСПИСАНИЕ",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = appTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                SourceControls(
-                    selectedSourceLabel = state.selectedSourceLabel,
-                    selectedSourceType = state.selectedSourceType,
-                    remoteStatus = state.remoteStatus,
-                    onUseSharedLink = onUseSharedLink,
-                    onChooseFile = onChooseFile,
-                    onReload = onReload,
-                    onFetchRemote = onFetchRemote,
-                    onShareCurrentLocal = onShareCurrentLocal,
-                    showClear = state.selectedSourceLabel != "No schedule selected",
-                    onClearMenu = onBackToSetup,
-                    onRenameCurrent = onRenameCurrent,
-                    onOpenSettings = null
-                )
-            }
-        }
-
-        state.setupMessage?.let { msg ->
-            val color = if (msg.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-            Card(
-                colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.10f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = msg.text,
-                    modifier = Modifier.padding(14.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = color
-                )
-            }
-        }
-
-        state.coverageStatus?.let { InfoCard(it.message) }
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Сегодня", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(
-                    "НА СЕГОДНЯ",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            state.todayMenu?.let {
-                MenuCard(
-                    title = friendlyDate(it),
-                    menu = it,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    borderColor = MaterialTheme.colorScheme.primary
-                )
-            } ?: InfoCard("На сегодня занятий в расписании нет.")
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Следующий учебный день", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            state.tomorrowMenu?.let {
-                MenuCard(
-                    title = friendlyDate(it),
-                    menu = it,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    borderColor = MaterialTheme.colorScheme.outline
-                )
-            } ?: Text(
-                "Расписание на следующий день не добавлено.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        Text(
+            text = "SchoolTime",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = appTitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        SourceControls(
+            selectedSourceLabel = state.selectedSourceLabel,
+            selectedSourceType = state.selectedSourceType,
+            remoteStatus = state.remoteStatus,
+            onUseSharedLink = onUseSharedLink,
+            onChooseFile = onChooseFile,
+            onReload = onReload,
+            onFetchRemote = onFetchRemote,
+            onShareCurrentLocal = onShareCurrentLocal,
+            showClear = state.selectedSourceLabel != "No schedule selected",
+            onClearMenu = onBackToSetup,
+            onRenameCurrent = onRenameCurrent,
+            onOpenSettings = null
+        )
+        state.setupMessage?.let { message ->
+            Text(
+                text = message.text,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (message.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
         }
-
         if (state.globalNotes.isNotEmpty()) {
-            NotesColumn(title = "Заметки", notes = state.globalNotes)
+            state.globalNotes.forEach { note ->
+                Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
 
-        if (state.weekMenus.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
+        Text("Расписание на неделю", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        if (week == null) {
+            Text("Расписание пока не заполнено.", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            week.days.forEach { day ->
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text("Вся неделя", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    val dayName = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
                     Text(
-                        "Расписание по дням с временем и кабинетами.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = dayName.replaceFirstChar { it.uppercase() } + " · " +
+                            day.date.format(DateTimeFormatter.ofPattern("d MMM", locale)),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
                     )
-                    Button(
-                        onClick = {
-                            showBrowse = !showBrowse
-                            if (!showBrowse) onClearWeek()
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(if (showBrowse) "Скрыть расписание" else "Открыть расписание")
-                    }
-                    if (showBrowse) {
-                        BrowseWeeksSection(
-                            weekMenus = state.weekMenus,
-                            selectedWeekMenu = state.selectedWeekMenu,
-                            onSelectWeek = onSelectWeek,
-                            onClearWeek = onClearWeek,
-                            bringIntoViewRequester = weekCardBringIntoView
+                    val menu = day.menu
+                    if (menu == null || menu.slots.isEmpty()) {
+                        Text(
+                            "Занятий нет",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    } else {
+                        menu.slots.forEach { slot ->
+                            SlotRow(slot)
+                        }
+                    }
+                    menu?.notes?.forEach { note ->
+                        Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
         }
-
-        TextButton(
-            onClick = onCopyInstructions,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        TextButton(onClick = onCopyInstructions, modifier = Modifier.fillMaxWidth()) {
             Text("Инструкция для AI")
         }
-
-        TipJarLinks(modifier = Modifier.fillMaxWidth())
-        LegalLinks(modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -1765,14 +1650,14 @@ private fun SlotRow(slot: SlotEntry, modifier: Modifier = Modifier) {
             )
         }
         slot.room?.takeIf { it.isNotBlank() }?.let {
-            Text("Room: $it", style = MaterialTheme.typography.bodySmall)
+            Text("Кабинет: $it", style = MaterialTheme.typography.bodySmall)
         }
         slot.teacher?.takeIf { it.isNotBlank() }?.let {
-            Text("Teacher: $it", style = MaterialTheme.typography.bodySmall)
+            Text("Учитель: $it", style = MaterialTheme.typography.bodySmall)
         }
         if (slot.tags.isNotEmpty()) {
             Text(
-                text = "Tags: ${slot.tags.joinToString()}",
+                text = "Дополнительно: ${slot.tags.joinToString()}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.secondary
             )
