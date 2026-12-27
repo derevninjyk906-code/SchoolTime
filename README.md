@@ -1,4 +1,4 @@
-# Roto
+# SchoolTime
 
 <p align="center">
   <img src="app/src/main/assets/logo_images/RotoSquare.jpg" alt="Roto logo" width="160" />
@@ -10,7 +10,7 @@
   <img src="app/src/main/assets/screenshots/WidgetTodayMidnight.png" alt="Roto widget" width="280" />
 </p>
 
-Roto is an offline, privacy-first Android app that answers one simple question: **“What’s on the rota tomorrow?”** It keeps any rotating schedule on-device—school dinners, shift work, collections, rehearsals—honouring real calendar Mondays for Week 1/Week 2/Week 3... style cycles, and supports one-off overrides without ever touching the network.
+SchoolTime is an offline, privacy-first Android app that answers one simple question: **“What’s on the rota tomorrow?”** It keeps any rotating schedule on-device—school dinners, shift work, collections, rehearsals—honouring real calendar Mondays for Week 1/Week 2/Week 3... style cycles, and supports one-off overrides without ever touching the network.
 
 ## Key Features
 
@@ -19,7 +19,7 @@ Roto is an offline, privacy-first Android app that answers one simple question: 
 - **Flexible slots** – Schema 0.3 stores labelled slots (Option 1, Grab & Go, Duty, etc.) plus optional tags for allergens or year groups.
 - **Looping cycles** – Supply a repeat anchor once and the app keeps the rota cycling forever without duplicating dates.
 - **Ready-made samples** – Example rotas ship in `app/src/main/assets/sample_rotas` so you can preview the UI or tweak them for your own needs (school menu, shift cycle, etc.).
-- **Offline JSON import** – Load any rota via **Load rota (JSON)** or by placing `RotoRota.json` in the app’s scoped Downloads directory.
+- **Offline JSON import** – Load any rota via **Load rota (JSON)** or by placing `SchoolTimeRota.json` in the app’s scoped Downloads directory.
 - **Shared link rotas** – Paste a GitHub Gist (or other HTTPS) link; the app converts standard gist URLs to their raw JSON endpoints, mirrors the JSON locally, refreshes when requested, and keeps serving the cached copy offline.
 - **Recent rotas list** – The setup screen remembers your last 5/10 rotas (local or shared links) so you can reopen them with one tap and clear or change the limit in Settings. The loaded card lets you rename/share/copy the active rota, reload the local copy, or fetch the remote link from the same place.
 - **Special events anywhere** – Add a `special_event` to a day/override or use top-level `special_events` with a string _or_ an array of strings to show multiple banners on the same date. Shown in the app and widget.
@@ -39,8 +39,8 @@ Roto is an offline, privacy-first Android app that answers one simple question: 
    - The AI will reply with a JSON file matching the roto schema 0.3.
    - You can also, manual edit a json rota file, select a sample rota and edit it `app/src/main/assets/sample_rotas`.
 3. **Load the rota file**
-   - Save the helper’s reply (for example `RotoRota.json`).
-   - In the app tap **Load rota file** and choose it, (There is also a default file name that will be checked for `Android/data/org.roto/files/Download/RotoRota.json` , this can help sharing out a rota file to just work straight away without the need to load it).
+   - Save the helper’s reply (for example `SchoolTimeRota.json`).
+   - In the app tap **Load rota file** and choose it, (There is also a default file name that will be checked for `Android/data/com.schooltime.app/files/Download/SchoolTimeRota.json` , this can help sharing out a rota file to just work straight away without the need to load it).
 4. **Browse the rota**
    - The home screen shows today and tomorrow at a glance.
    - Even though the app focuses on quick today/tomorrow views, you can open **Browse rota weeks** to inspect any upcoming week’s cycle.
@@ -49,6 +49,14 @@ Roto is an offline, privacy-first Android app that answers one simple question: 
 > **Week anchor tip:** Rotating schedules are anchored to real calendar Mondays. Set `cycle.repeat.start_date` to the Monday that should count as “Week 1” and the app will cycle forwards (and backwards) automatically from that date.
 >
 > If your rota naturally starts mid-week (say, a Wednesday-to-Wednesday shift), anchor it to the nearest Monday and split the data across two weeks so the app can keep the cycle aligned until the any-day anchor feature lands.
+
+## SchoolTime identity
+
+SchoolTime is a dark-themed, independently branded fork of Roto. It keeps the upstream offline-first rota engine and JSON import workflow while the Android application identity and visual theme are customized for school timetables.
+
+- App name: SchoolTime
+- Android application ID: `com.schooltime.app`
+- Default appearance: graphite dark with indigo accents
 
 ## Themes
 
