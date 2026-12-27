@@ -843,7 +843,7 @@ private fun MenuContent(
                         onClearWeek()
                     }
                 }) {
-                    Text(if (showBrowse) "Hide full schedule" else "Browse full schedule")
+                    Text(if (showBrowse) "Hide timetable" else "View full timetable")
                 }
                 TextButton(onClick = onCopyInstructions) {
                     Text("Copy AI instructions")
@@ -1121,7 +1121,7 @@ private fun PasteJsonDialog(
                     value = rawJson,
                     onValueChange = { rawJson = it },
                     label = { Text("Schedule JSON") },
-                    placeholder = { Text("{ \"schema_version\": \"0.3\", ... }") },
+                    placeholder = { Text("{ \"schema_version\": \"1.0\", ... }") },
                     minLines = 8,
                     maxLines = 14,
                     modifier = Modifier
@@ -1770,7 +1770,7 @@ private fun BrowseWeeksSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            text = "Browse schedule weeks",
+            text = "Weekly timetable",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
@@ -1877,7 +1877,7 @@ private fun WeekMenuCard(weekMenu: WeekMenu, modifier: Modifier = Modifier) {
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Text("No schedule recorded for this day.", style = MaterialTheme.typography.bodyMedium)
+                        Text("No lessons on this day.", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 if (index != weekMenu.days.lastIndex) {
