@@ -220,8 +220,8 @@ private suspend fun computeWidgetState(context: Context, fetchRemote: Boolean = 
                         today = null,
                         tomorrow = null,
                         fallbackMessage = nextAvailable?.let {
-                            "No rota entries for today. Next rota: ${it.dateLabel}"
-                        } ?: "No rota entries available."
+                            "No lessons today. Next school day: ${it.dateLabel}"
+                        } ?: "No timetable entries available."
                         ,
                         themeOption = themeOption,
                         isDark = resolvedDark,
@@ -242,10 +242,10 @@ private suspend fun computeWidgetState(context: Context, fetchRemote: Boolean = 
             },
             onFailure = { error ->
                 WidgetState(
-                    rotaName = "Roto",
+                    rotaName = "SchoolTime",
                     today = null,
                     tomorrow = null,
-                    fallbackMessage = error.message ?: "Add a rota in the app to populate the widget.",
+                    fallbackMessage = error.message ?: "Add a timetable in SchoolTime to populate the widget.",
                     themeOption = themeOption,
                     isDark = resolvedDark,
                     canFetchRemote = selection?.type == MenuSelectionType.REMOTE_LINK
@@ -399,7 +399,7 @@ private fun RotoWidgetContent(
             )
         } else {
             val message = state.fallbackMessage
-                ?: "There is no rota data for ${focus.displayLabel().lowercase()}."
+                ?: "There are no lessons for ${focus.displayLabel().lowercase()}."
             Text(
                 text = message,
                 style = TextStyle(fontSize = 12.sp, color = palette.secondaryTextColor)
@@ -588,17 +588,17 @@ private val defaultLightPalette = WidgetPalette(
 )
 
 private val defaultDarkPalette = WidgetPalette(
-    background = ColorProvider(Color(0xFF0E1A1D)),
-    titleColor = ColorProvider(Color(0xFFE3F0EE)),
-    primaryTextColor = ColorProvider(Color(0xFFE3F0EE)),
-    secondaryTextColor = ColorProvider(Color(0xFFC2D7D6)),
-    todayBackground = ColorProvider(Color(0xFF234244)),
-    tomorrowBackground = ColorProvider(Color(0xFF1B2F33)),
-    chipSelectedBackground = ColorProvider(Color(0xFF66E6C7)),
-    chipUnselectedBackground = ColorProvider(Color(0xFF234244)),
-    chipSelectedText = ColorProvider(Color(0xFF00241C)),
-    chipUnselectedText = ColorProvider(Color(0xFFC2D7D6)),
-    specialBadgeBackground = ColorProvider(Color(0xFF1B2F33))
+    background = ColorProvider(Color(0xFF090B10)),
+    titleColor = ColorProvider(Color(0xFFE9ECF5)),
+    primaryTextColor = ColorProvider(Color(0xFFE9ECF5)),
+    secondaryTextColor = ColorProvider(Color(0xFFC3CADB)),
+    todayBackground = ColorProvider(Color(0xFF252E43)),
+    tomorrowBackground = ColorProvider(Color(0xFF1C2330)),
+    chipSelectedBackground = ColorProvider(Color(0xFF9AAEFF)),
+    chipUnselectedBackground = ColorProvider(Color(0xFF1C2330)),
+    chipSelectedText = ColorProvider(Color(0xFF101A35)),
+    chipUnselectedText = ColorProvider(Color(0xFFC3CADB)),
+    specialBadgeBackground = ColorProvider(Color(0xFF1C2330))
 )
 
 private val forestLightPalette = WidgetPalette(
@@ -885,10 +885,10 @@ private suspend fun updateStoredFocus(context: Context, glanceId: GlanceId, focu
 
 private data class WidgetPresentation(
     val state: WidgetState = WidgetState(
-        rotaName = "Roto",
+        rotaName = "SchoolTime",
         today = null,
         tomorrow = null,
-        fallbackMessage = "Loading rota..."
+        fallbackMessage = "Loading timetable..."
     ),
     val focus: DayFocus = DayFocus.TODAY
 )
