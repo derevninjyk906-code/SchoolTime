@@ -12,8 +12,8 @@ import org.roto.data.ThemeOption
 import org.roto.data.ThemePreferencesDataSource
 
 data class ThemeUiState(
-    val option: ThemeOption = ThemeOption.SYSTEM,
-    val mode: ThemeMode = ThemeMode.SYSTEM,
+    val option: ThemeOption = ThemeOption.DARK,
+    val mode: ThemeMode = ThemeMode.DARK,
     val applySystemPadding: Boolean = true
 )
 

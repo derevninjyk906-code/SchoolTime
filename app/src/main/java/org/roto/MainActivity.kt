@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
             val themeOption = themeState.option
             val themeMode = themeState.mode
             val applySystemPadding = themeState.applySystemPadding
-            RotoTheme(themeOption, themeMode) {
+            SchoolTimeTheme(themeOption, themeMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val RotoLightColorScheme = lightColorScheme(
+private val SchoolTimeLightColorScheme = lightColorScheme(
     primary = Color(0xFF00BF93),
     onPrimary = Color(0xFF00382B),
     secondary = Color(0xFF3D595D),
@@ -80,7 +80,7 @@ private val RotoLightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun RotoTheme(
+fun SchoolTimeTheme(
     themeOption: ThemeOption,
     themeMode: ThemeMode,
     content: @Composable () -> Unit
@@ -101,9 +101,9 @@ private fun colorSchemeFor(option: ThemeOption, mode: ThemeMode, systemDark: Boo
         ThemeMode.DARK -> true
     }
     return when (option) {
-        ThemeOption.SYSTEM -> if (isDark) RotoDarkColorScheme else RotoLightColorScheme
-        ThemeOption.LIGHT -> RotoLightColorScheme
-        ThemeOption.DARK -> RotoDarkColorScheme
+        ThemeOption.SYSTEM -> if (isDark) SchoolTimeDarkColorScheme else SchoolTimeLightColorScheme
+        ThemeOption.LIGHT -> SchoolTimeLightColorScheme
+        ThemeOption.DARK -> SchoolTimeDarkColorScheme
         ThemeOption.FOREST -> if (isDark) ForestDarkColorScheme else ForestLightColorScheme
         ThemeOption.SUNSET -> if (isDark) SunsetDarkColorScheme else SunsetLightColorScheme
         ThemeOption.OCEAN -> if (isDark) OceanDarkColorScheme else OceanLightColorScheme
@@ -113,20 +113,20 @@ private fun colorSchemeFor(option: ThemeOption, mode: ThemeMode, systemDark: Boo
     }
 }
 
-private val RotoDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF66E6C7),
-    onPrimary = Color(0xFF00241C),
-    secondary = Color(0xFF7BA3A8),
-    onSecondary = Color(0xFF0C1B1D),
-    tertiary = Color(0xFF84C5E3),
-    onTertiary = Color(0xFF00141E),
-    background = Color(0xFF0E1A1D),
-    onBackground = Color(0xFFE3F0EE),
-    surface = Color(0xFF152629),
-    onSurface = Color(0xFFE3F0EE),
-    surfaceVariant = Color(0xFF234244),
-    onSurfaceVariant = Color(0xFFC2D7D6),
-    outline = Color(0xFF4B6A6E)
+private val SchoolTimeDarkColorScheme = darkColorScheme(
+    primary = Color(0xFF9AAEFF),
+    onPrimary = Color(0xFF101A35),
+    secondary = Color(0xFFB7C2E8),
+    onSecondary = Color(0xFF202944),
+    tertiary = Color(0xFF8FD3FF),
+    onTertiary = Color(0xFF08263A),
+    background = Color(0xFF090B10),
+    onBackground = Color(0xFFE9ECF5),
+    surface = Color(0xFF11151E),
+    onSurface = Color(0xFFE9ECF5),
+    surfaceVariant = Color(0xFF1C2330),
+    onSurfaceVariant = Color(0xFFC3CADB),
+    outline = Color(0xFF46516A)
 )
 
 private val ForestLightColorScheme = lightColorScheme(

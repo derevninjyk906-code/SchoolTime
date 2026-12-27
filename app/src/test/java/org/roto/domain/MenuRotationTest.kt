@@ -1,106 +1,56 @@
 package org.roto.domain
 
-import java.io.File
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
-import org.roto.data.RotoData
 import org.roto.data.RotoJsonParser
 
 class MenuRotationTest {
+    private val timetableJson = """
+        {
+          "schema_version": "1.0",
+          "school_name": "SchoolTime Test",
+          "days": {
+            "monday": {
+              "slots": [
+                { "label": "1", "subject": "Maths", "start_time": "08:30", "end_time": "09:15", "room": "12" },
+                { "label": "2", "subject": "History", "start_time": "09:25", "end_time": "10:10" }
+              ]
+            },
+            "tuesday": { "slots": [] },
+            "wednesday": { "slots": [{ "label": "1", "subject": "Physics", "start_time": "10:00", "end_time": "10:45" }] },
+            "thursday": { "slots": [] },
+            "friday": { "slots": [{ "label": "1", "subject": "English", "start_time": "08:30", "end_time": "09:15" }] }
+          }
+        }
+    """.trimIndent()
 
-    private lateinit var rotaData: RotoData
+    @Test
+    fun `returns fixed Monday lessons without looking at calendar week`() {
+        val data = RotoJsonParser.parse(timetableJson)
+        val first = requireNotNull(getMenuForDate(data, LocalDate.parse("2026-01-05")))
+        val later = requireNotNull(getMenuForDate(data, LocalDate.parse("2032-04-19")))
 
-    private fun readAsset(name: String): String {
-        val candidates = listOf(
-            File("src/main/assets/$name"),
-            File("app/src/main/assets/$name")
-        )
-        val path = candidates.firstOrNull(File::exists)
-            ?: error("Expected rota asset for $name")
-        return path.readText()
-    }
-
-    @Before
-    fun loadRota() {
-        rotaData = RotoJsonParser.parse(readAsset("sample_rotas/Simple_School_Menu_Infinite.json"))
+        assertEquals("Maths", first.slots.first().text)
+        assertEquals(first.slots.first().text, later.slots.first().text)
+        assertEquals("08:30", first.slots.first().startTime)
+        assertEquals("09:15", first.slots.first().endTime)
+        assertNull(first.weekId)
+        assertEquals(DayDataSource.WEEKLY, first.source)
     }
 
     @Test
-    fun `returns week one monday rota slots`() {
-        val result = getMenuForDate(rotaData, LocalDate.parse("2025-11-03"))
+    fun `returns empty configured day and does not rotate to another subject`() {
+        val data = RotoJsonParser.parse(timetableJson)
+        val result = requireNotNull(getMenuForDate(data, LocalDate.parse("2026-01-06")))
 
-        assertNotNull(result)
-        result!!
-        assertEquals("Week 1", result.weekId)
-        assertEquals(DayDataSource.ROTATION, result.source)
-        assertEquals("Main", result.slots.first().label)
-        assertTrue(result.slots.first().text.contains("Chicken pasta bake"))
+        assertEquals(0, result.slots.size)
     }
 
     @Test
-    fun `repeats rota for future friday`() {
-        val result = getMenuForDate(rotaData, LocalDate.parse("2025-11-07"))
-
-        assertNotNull(result)
-        result!!
-        assertEquals("Week 1", result.weekId)
-        assertEquals(DayDataSource.ROTATION, result.source)
-        assertTrue(result.slots.any { it.text.contains("pizza", ignoreCase = true) })
-    }
-
-    @Test
-    fun `returns null for dates before rotation starts`() {
-        val result = getMenuForDate(rotaData, LocalDate.parse("2025-10-25")) // Saturday before anchor
-
-        assertNull(result)
-    }
-
-    @Test
-    fun `loops rota beyond explicit anchors`() {
-        val repeatingJson = """
-            {
-              "schema_version": "0.3",
-              "rota_name": "Looping Example",
-              "notes": [],
-              "cycle": {
-                "repeat": {
-                  "start_date": "2025-09-01",
-                  "start_week_id": "Week 1"
-                },
-                "weeks": [
-                  {
-                    "week_id": "Week 1",
-                    "week_commencing": [],
-                    "days": { "monday": { "slots": [ { "label": "Duty", "text": "Team A" } ] } }
-                  },
-                  {
-                    "week_id": "Week 2",
-                    "week_commencing": [],
-                    "days": { "monday": { "slots": [ { "label": "Duty", "text": "Team B" } ] } }
-                  }
-                ]
-              },
-              "overrides": {}
-            }
-        """.trimIndent()
-
-        val loopingRota = RotoJsonParser.parse(repeatingJson)
-        val result = getMenuForDate(loopingRota, LocalDate.parse("2026-02-16"))
-
-        assertNotNull(result)
-        result!!
-        assertEquals("Week 1", result.weekId)
-    }
-
-    @Test
-    fun `returns null when monday is not registered`() {
-        val result = getMenuForDate(rotaData, LocalDate.parse("2025-10-20"))
-
-        assertNull(result)
+    fun `returns null for weekend`() {
+        val data = RotoJsonParser.parse(timetableJson)
+        assertNull(getMenuForDate(data, LocalDate.parse("2026-01-10")))
     }
 }

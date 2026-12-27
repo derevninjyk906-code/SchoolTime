@@ -39,8 +39,8 @@ class MenuRepository(
             val rawResult = when (selection?.type) {
                 MenuSelectionType.LOCAL_FILE -> {
                     val uri = runCatching { Uri.parse(selection.reference) }.getOrNull()
-                        ?: throw IllegalStateException("Invalid file reference. Choose the rota file again.")
-                    val json = readExternalFile(uri) ?: throw IllegalStateException("Unable to read the selected rota file.")
+                        ?: throw IllegalStateException("Invalid file reference. Choose the timetable file again.")
+                    val json = readExternalFile(uri) ?: throw IllegalStateException("Unable to read the selected timetable file.")
                     RawMenuResult(
                         rawJson = json,
                         sourceType = MenuSourceType.EXTERNAL_SELECTION
@@ -58,7 +58,7 @@ class MenuRepository(
                             remoteStatus = fetchResult.status,
                             persistAfterValidation = {
                                 if (!context.writeTextToUri(uri, fetchResult.rawJson)) {
-                                    throw IllegalStateException("Couldn't update the shared rota file.")
+                                    throw IllegalStateException("Couldn't update the shared timetable file.")
                                 }
                                 fetchResult.persistCache?.invoke()
                             }
@@ -74,10 +74,10 @@ class MenuRepository(
                 }
                 null -> {
                     if (!allowDownloadsFallback) {
-                        throw IllegalStateException("No rota file selected. Load one in the app first.")
+                        throw IllegalStateException("No timetable file selected. Load one in the app first.")
                     }
                     val json = readDownloadsMenu()
-                        ?: throw IllegalStateException("No rota file found. Choose a file manually or place one in the app's downloads folder.")
+                        ?: throw IllegalStateException("No timetable file found. Choose a file manually or place one in the app's downloads folder.")
                     RawMenuResult(
                         rawJson = json,
                         sourceType = MenuSourceType.SCOPED_DOWNLOADS
@@ -88,7 +88,7 @@ class MenuRepository(
             val parsed = RotoPayloadValidator.parseAndValidate(rawJson)
                 .getOrElse { error ->
                     throw IllegalStateException(
-                        error.message ?: "That file couldn't be understood. Make sure it matches the rota JSON examples or regenerate it with the helper prompt.",
+                        error.message ?: "That file couldn't be understood. Make sure it matches the timetable JSON examples or regenerate it with the helper prompt.",
                         error
                     )
                 }
@@ -118,7 +118,7 @@ class MenuRepository(
     }
 
     companion object {
-        const val DEFAULT_DOWNLOADS_FILE_NAME = "RotoRota.json"
+        const val DEFAULT_DOWNLOADS_FILE_NAME = "SchoolTimeSchedule.json"
     }
 }
 

@@ -163,7 +163,7 @@ class MenuViewModel(
     }
 
     private fun writeJsonToDownloads(app: Application, targetName: String, contents: String): MirrorFileResult {
-        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/Roto/"
+        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/SchoolTime/"
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = app.contentResolver
             resolver.delete(
@@ -186,20 +186,20 @@ class MenuViewModel(
             MirrorFileResult(
                 uriString = uri.toString(),
                 displayName = targetName,
-                locationHint = "Downloads/Roto/$targetName"
+                locationHint = "Downloads/SchoolTime/$targetName"
             )
         } else {
             @Suppress("DEPRECATION")
             val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
                 ?: throw IllegalStateException("Public Downloads directory unavailable.")
-            val rotoDir = File(downloadsDir, "Roto").apply { if (!exists()) mkdirs() }
+            val rotoDir = File(downloadsDir, "SchoolTime").apply { if (!exists()) mkdirs() }
             val target = File(rotoDir, targetName)
             target.writeText(contents)
             MediaScannerConnection.scanFile(app, arrayOf(target.absolutePath), arrayOf("application/json"), null)
             MirrorFileResult(
                 uriString = Uri.fromFile(target).toString(),
                 displayName = targetName,
-                locationHint = "Downloads/Roto/$targetName"
+                locationHint = "Downloads/SchoolTime/$targetName"
             )
         }
     }
@@ -213,7 +213,7 @@ class MenuViewModel(
 
     private fun copySample(app: Application, sampleName: String): SampleCopyOutcome {
         val targetName = sampleName.substringAfterLast('/')
-        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/Roto/"
+        val relativePath = Environment.DIRECTORY_DOWNLOADS + "/SchoolTime/"
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = app.contentResolver
             resolver.delete(
@@ -234,7 +234,7 @@ class MenuViewModel(
                 } ?: throw IllegalStateException("Unable to open Downloads output stream.")
             }
             SampleCopyOutcome(
-                locationHint = "Downloads/Roto/$targetName",
+                locationHint = "Downloads/SchoolTime/$targetName",
                 selection = MenuSelection(
                     type = MenuSelectionType.LOCAL_FILE,
                     reference = uri.toString(),
@@ -245,14 +245,14 @@ class MenuViewModel(
             @Suppress("DEPRECATION")
             val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
                 ?: throw IllegalStateException("Public Downloads directory unavailable.")
-            val rotoDir = File(downloadsDir, "Roto").apply { if (!exists()) mkdirs() }
+            val rotoDir = File(downloadsDir, "SchoolTime").apply { if (!exists()) mkdirs() }
             val target = File(rotoDir, targetName)
             app.assets.open("sample_rotas/$sampleName").use { input ->
                 target.outputStream().use { output -> input.copyTo(output) }
             }
             MediaScannerConnection.scanFile(app, arrayOf(target.absolutePath), arrayOf("application/json"), null)
             SampleCopyOutcome(
-                locationHint = "Downloads/Roto/$targetName",
+                locationHint = "Downloads/SchoolTime/$targetName",
                 selection = MenuSelection(
                     type = MenuSelectionType.LOCAL_FILE,
                     reference = Uri.fromFile(target).toString(),
@@ -323,7 +323,7 @@ class MenuViewModel(
     fun shareCurrentLocalRota(context: Context) {
         val selection = currentSelection
         if (selection?.type != MenuSelectionType.LOCAL_FILE) {
-            Toast.makeText(context, "Only local rotas can be shared as files.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Only local timetable files can be shared.", Toast.LENGTH_SHORT).show()
             return
         }
         val sourceUri = runCatching { Uri.parse(selection.reference) }.getOrNull()
@@ -336,7 +336,7 @@ class MenuViewModel(
             Toast.makeText(context, "Unable to share this rota.", Toast.LENGTH_SHORT).show()
             return
         }
-        val subject = selection.displayName?.takeIf { it.isNotBlank() } ?: "Roto rota"
+        val subject = selection.displayName?.takeIf { it.isNotBlank() } ?: "SchoolTime schedule"
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "application/json"
             putExtra(Intent.EXTRA_STREAM, shareUri)
@@ -417,7 +417,7 @@ class MenuViewModel(
     fun submitPastedJson(rawInput: String) {
         val trimmed = rawInput.trim()
         if (trimmed.isBlank()) {
-            _uiState.update { it.copy(setupMessage = SetupMessage("Paste rota JSON to continue.", true)) }
+            _uiState.update { it.copy(setupMessage = SetupMessage("Paste timetable JSON to continue.", true)) }
             return
         }
         viewModelScope.launch {
@@ -439,7 +439,7 @@ class MenuViewModel(
                 _uiState.update {
                     it.copy(
                         setupMessage = SetupMessage(
-                            error.message ?: "That pasted text isn't valid Roto JSON.",
+                            error.message ?: "That pasted text isn't valid SchoolTime schedule JSON.",
                             true
                         )
                     )
@@ -453,11 +453,11 @@ class MenuViewModel(
             .fold(
                 onSuccess = { null },
                 onFailure = { error ->
-                    if (error is IllegalArgumentException && error.message?.startsWith("The rota file is missing") == true) {
+                    if (error is IllegalArgumentException && error.message?.startsWith("The timetable has some problems") == true) {
                         "That shared link downloaded, but the rota has validation issues:\n" +
                             error.message.orEmpty().substringAfter('\n', "")
                     } else {
-                        "That shared link downloaded, but it isn't valid Roto JSON. Check the link points directly to a schema 0.3 rota file."
+                        "That shared link downloaded, but it isn't valid SchoolTime schedule JSON. Check the link points directly to a schema 1.0 timetable file."
                     }
                 }
             )
@@ -786,41 +786,21 @@ class MenuViewModel(
     }
 
     private fun buildWeekMenus(menuData: RotoData): List<WeekMenu> {
-        val mondays = mutableSetOf<LocalDate>()
-        menuData.cycle.weeks.forEach { week ->
-            week.weekCommencing.mapNotNull(::parseIsoDateOrNull).forEach(mondays::add)
+        val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val weekdays = (0L..4L).map { offset ->
+            val date = monday.plusDays(offset)
+            WeekMenuDay(date = date, menu = getMenuForDate(menuData, date))
         }
-
-        menuData.cycle.repeat?.let { repeat ->
-            val todayMonday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            for (offset in -1..5) {
-                mondays.add(todayMonday.plusWeeks(offset.toLong()))
-            }
-            parseIsoDateOrNull(repeat.startDate)?.let { mondays.add(it.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))) }
-        }
-
-        return mondays
-            .sorted()
-            .mapNotNull { monday ->
-                val dayResults = (0..6).map { delta ->
-                    val date = monday.plusDays(delta.toLong())
-                    WeekMenuDay(
-                        date = date,
-                        menu = getMenuForDate(menuData, date)
-                    )
-                }
-                if (dayResults.all { it.menu == null }) return@mapNotNull null
-
-                val anchorResult = dayResults.firstNotNullOfOrNull { it.menu } ?: return@mapNotNull null
-                val weekId = anchorResult.weekId ?: "Week"
-                WeekMenu(
-                    id = "${weekId}_$monday",
-                    title = buildWeekTitle(anchorResult, monday),
-                    startDate = monday,
-                    endDate = monday.plusDays(6),
-                    days = dayResults
-                )
-            }
+        if (weekdays.all { it.menu == null }) return emptyList()
+        return listOf(
+            WeekMenu(
+                id = "school-week",
+                title = "Weekly timetable",
+                startDate = monday,
+                endDate = monday.plusDays(4),
+                days = weekdays
+            )
+        )
     }
 
     private fun computeCoverageStatus(
@@ -828,24 +808,7 @@ class MenuViewModel(
         weekMenus: List<WeekMenu>,
         today: LocalDate,
         tomorrow: LocalDate
-    ): CoverageStatus? {
-        if (menuData.cycle.repeat != null) return null
-        if (weekMenus.isEmpty()) return null
-        val earliest = weekMenus.first().startDate
-        val latest = weekMenus.maxOf { it.endDate }
-
-        return when {
-            today.isBefore(earliest) -> CoverageStatus(
-                type = CoverageType.FUTURE,
-                message = "New rota begins on $earliest. Browse upcoming weeks below."
-            )
-            tomorrow.isAfter(latest) -> CoverageStatus(
-                type = CoverageType.PAST,
-                message = "This rota is old. Rotas ran until $latest. They can still be browsed below."
-            )
-            else -> null
-        }
-    }
+    ): CoverageStatus? = null
 
     private fun buildWeekTitle(result: DayResult, monday: LocalDate): String =
         result.weekId?.let { "$it · WC $monday" } ?: "WC $monday"
@@ -924,10 +887,10 @@ private fun nextPastedRotaFile(directory: File): File {
 
 private fun formatImportValidationError(error: Throwable): String {
     val message = error.message.orEmpty()
-    return if (error is IllegalArgumentException && message.startsWith("The rota file is missing")) {
+    return if (error is IllegalArgumentException && message.startsWith("The timetable has some problems")) {
         "That pasted rota has validation issues:\n${message.substringAfter('\n', "")}"
     } else {
-        "That pasted text isn't valid Roto JSON. Check it is a schema 0.3 rota object and try again."
+        "That pasted text isn't valid SchoolTime schedule JSON. Check it is a schema 1.0 timetable object and try again."
     }
 }
 

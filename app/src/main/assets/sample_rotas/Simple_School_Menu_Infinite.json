@@ -1,123 +1,41 @@
 {
-  "schema_version": "0.3",
-  "rota_name": "Springfield Primary Sample Menu",
-  "notes": [
-    "Hot meal and vegetarian alternative are offered every day.",
-    "Fresh fruit, yoghurt, and water are always available."
-  ],
-  "special_events": {
-    "2025-10-27": "Reminder: Forest School today — pack boots and a waterproof."
-  },
-  "cycle": {
-    "repeat": {
-      "start_date": "2025-10-27",
-      "start_week_id": "Week 1"
+  "schema_version": "1.0",
+  "school_name": "SchoolTime Demo",
+  "notes": ["Example timetable — replace these lessons with your own."],
+  "days": {
+    "monday": {
+      "slots": [
+        { "label": "1", "subject": "Mathematics", "start_time": "08:30", "end_time": "09:15", "room": "204" },
+        { "label": "2", "subject": "Russian", "start_time": "09:25", "end_time": "10:10" },
+        { "label": "3", "subject": "History", "start_time": "10:25", "end_time": "11:10" },
+        { "label": "4", "subject": "English", "start_time": "11:20", "end_time": "12:05" }
+      ]
     },
-    "weeks": [
-      {
-        "week_id": "Week 1",
-        "week_commencing": [
-          "2025-10-27"
-        ],
-        "days": {
-          "monday": {
-            "slots": [
-              {
-                "label": "Main",
-                "text": "Chicken pasta bake with garlic bread and sweetcorn."
-              },
-              {
-                "label": "Veggie",
-                "text": "Roasted vegetable pasta bake with garlic bread."
-              },
-              {
-                "label": "Dessert",
-                "text": "Apple crumble with custard."
-              }
-            ]
-          },
-          "tuesday": {
-            "slots": [
-              {
-                "label": "Main",
-                "text": "Beef tacos with salsa, grated cheese, and lettuce."
-              },
-              {
-                "label": "Veggie",
-                "text": "Bean and sweet potato tacos with salsa."
-              },
-              {
-                "label": "Dessert",
-                "text": "Fresh melon slices."
-              }
-            ]
-          },
-          "wednesday": {
-            "slots": [
-              {
-                "label": "Main",
-                "text": "Roast turkey with roast potatoes, carrots, and gravy."
-              },
-              {
-                "label": "Veggie",
-                "text": "Roast vegetable wellington with roast potatoes."
-              },
-              {
-                "label": "Dessert",
-                "text": "Chocolate sponge with chocolate sauce."
-              }
-            ]
-          },
-          "thursday": {
-            "slots": [
-              {
-                "label": "Main",
-                "text": "Fish goujons with chips, peas, and tartar sauce."
-              },
-              {
-                "label": "Veggie",
-                "text": "Cheese and spinach pastry with chips and peas."
-              },
-              {
-                "label": "Dessert",
-                "text": "Fruit yoghurt selection."
-              }
-            ]
-          },
-          "friday": {
-            "slots": [
-              {
-                "label": "Main",
-                "text": "Homemade margarita pizza with side salad."
-              },
-              {
-                "label": "Veggie",
-                "text": "Roasted vegetable pizza with side salad."
-              },
-              {
-                "label": "Dessert",
-                "text": "Banana bread slice."
-              }
-            ]
-          },
-          "saturday": {
-            "slots": [
-              {
-                "label": "Closed",
-                "text": "School kitchen closed. Packed lunches required for clubs or trips."
-              }
-            ]
-          },
-          "sunday": {
-            "slots": [
-              {
-                "label": "Closed",
-                "text": "No catering service. Enjoy a rest day!"
-              }
-            ]
-          }
-        }
-      }
-    ]
+    "tuesday": {
+      "slots": [
+        { "label": "1", "subject": "Physics", "start_time": "08:30", "end_time": "09:15" },
+        { "label": "2", "subject": "Biology", "start_time": "09:25", "end_time": "10:10" },
+        { "label": "3", "subject": "PE", "start_time": "10:25", "end_time": "11:10", "room": "Gym" }
+      ]
+    },
+    "wednesday": {
+      "slots": [
+        { "label": "1", "subject": "Geography", "start_time": "08:30", "end_time": "09:15" },
+        { "label": "2", "subject": "Mathematics", "start_time": "09:25", "end_time": "10:10" }
+      ]
+    },
+    "thursday": {
+      "slots": [
+        { "label": "1", "subject": "Chemistry", "start_time": "08:30", "end_time": "09:15" },
+        { "label": "2", "subject": "Computer Science", "start_time": "09:25", "end_time": "10:10" },
+        { "label": "3", "subject": "Literature", "start_time": "10:25", "end_time": "11:10" }
+      ]
+    },
+    "friday": {
+      "slots": [
+        { "label": "1", "subject": "English", "start_time": "08:30", "end_time": "09:15" },
+        { "label": "2", "subject": "History", "start_time": "09:25", "end_time": "10:10" }
+      ]
+    }
   }
 }
