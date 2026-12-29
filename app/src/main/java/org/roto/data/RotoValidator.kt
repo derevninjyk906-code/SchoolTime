@@ -10,7 +10,17 @@ object RotoValidator {
     fun validate(data: RotoData): List<String> {
         val issues = mutableListOf<String>()
         if (data.rotaName.isBlank()) issues += "school_name is missing or blank."
-        if (data.days.isEmpty()) issues += "Add at least one school day (monday to friday)."
+        if (data.days.isEmpty()) issues += "Add all five school days (monday to friday)."
+
+        val normalizedDays = data.days.entries.groupBy { it.key.lowercase(Locale.ROOT) }
+        normalizedDays.filterValues { it.size > 1 }.keys.forEach { day ->
+            issues += "Day '$day' is defined more than once (day names are case-insensitive)."
+        }
+
+        val suppliedDays = normalizedDays.keys
+        (weekdays - suppliedDays).forEach { day ->
+            issues += "Missing school day '$day'. Add all five weekdays."
+        }
 
         data.days.forEach { (day, definition) ->
             val key = day.lowercase(Locale.ROOT)
@@ -29,9 +39,18 @@ object RotoValidator {
                     issues += "$label end_time must be later than start_time."
                 }
             }
-            val ordered = definition.slots.mapNotNull { parseTime(it.startTime) }
-            if (ordered.zipWithNext().any { (a, b) -> b.isBefore(a) }) {
+
+            val parsedSlots = definition.slots.mapNotNull { lesson ->
+                val start = parseTime(lesson.startTime)
+                val end = parseTime(lesson.endTime)
+                if (start != null && end != null && end.isAfter(start)) start to end else null
+            }
+            if (parsedSlots.zipWithNext().any { (a, b) -> b.first.isBefore(a.first) }) {
                 issues += "$day lessons must be ordered by start_time."
+            }
+            val chronological = parsedSlots.sortedBy { it.first }
+            if (chronological.zipWithNext().any { (a, b) -> b.first.isBefore(a.second) }) {
+                issues += "$day contains overlapping lessons."
             }
         }
         return issues
