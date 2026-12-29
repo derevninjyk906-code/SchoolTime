@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -30,6 +31,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -64,8 +66,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalClipboard
@@ -769,91 +773,121 @@ private fun MenuContent(
         ?: "SchoolTime"
     val week = state.weekMenus.firstOrNull()
     val locale = LocalLocale.current.platformLocale
+    val today = LocalDate.now()
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "SchoolTime",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = appTitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        SourceControls(
-            selectedSourceLabel = state.selectedSourceLabel,
-            selectedSourceType = state.selectedSourceType,
-            remoteStatus = state.remoteStatus,
-            onUseSharedLink = onUseSharedLink,
-            onChooseFile = onChooseFile,
-            onReload = onReload,
-            onFetchRemote = onFetchRemote,
-            onShareCurrentLocal = onShareCurrentLocal,
-            showClear = state.selectedSourceLabel != "No schedule selected",
-            onClearMenu = onBackToSetup,
-            onRenameCurrent = onRenameCurrent,
-            onOpenSettings = null
-        )
-        state.setupMessage?.let { message ->
-            Text(
-                text = message.text,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (message.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("SCHOOLTIME", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)
+            Text("Твоё расписание.", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            Text("Всё самое важное — на одной странице", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (state.globalNotes.isNotEmpty()) {
-            state.globalNotes.forEach { note ->
-                Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(26.dp))
+                .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.95f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.82f))))
+                .padding(20.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(today.dayOfWeek.getDisplayName(TextStyle.FULL, locale).replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
+                Text(today.format(DateTimeFormatter.ofPattern("d MMMM", locale)), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.ExtraBold)
+                Text(appTitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
 
-        Text("Расписание на неделю", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        if (week == null) {
-            Text("Расписание пока не заполнено.", style = MaterialTheme.typography.bodyMedium)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("ТВОЁ РАСПИСАНИЕ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                SourceControls(
+                    selectedSourceLabel = state.selectedSourceLabel,
+                    selectedSourceType = state.selectedSourceType,
+                    remoteStatus = state.remoteStatus,
+                    onUseSharedLink = onUseSharedLink,
+                    onChooseFile = onChooseFile,
+                    onReload = onReload,
+                    onFetchRemote = onFetchRemote,
+                    onShareCurrentLocal = onShareCurrentLocal,
+                    showClear = state.selectedSourceLabel != "No schedule selected",
+                    onClearMenu = onBackToSetup,
+                    onRenameCurrent = onRenameCurrent,
+                    onOpenSettings = null
+                )
+            }
+        }
+
+        state.setupMessage?.let { message ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = if (message.isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(message.text, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.bodySmall, color = if (message.isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+        }
+
+        Text("Неделя", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+        if (week == null || week.days.isEmpty()) {
+            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Пока нет расписания", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Загрузи файл расписания, чтобы здесь появились уроки.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         } else {
             week.days.forEach { day ->
-                Column(
+                val isToday = day.date == today
+                val dayName = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale).replaceFirstChar { it.uppercase() }
+                val menu = day.menu
+                Card(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    colors = CardDefaults.cardColors(containerColor = if (isToday) MaterialTheme.colorScheme.primary.copy(alpha = 0.075f) else MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(if (isToday) 1.5.dp else 1.dp, if (isToday) MaterialTheme.colorScheme.primary.copy(alpha = 0.75f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.20f)),
+                    shape = RoundedCornerShape(22.dp)
                 ) {
-                    val dayName = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-                    Text(
-                        text = dayName.replaceFirstChar { it.uppercase() } + " · " +
-                            day.date.format(DateTimeFormatter.ofPattern("d MMM", locale)),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    val menu = day.menu
-                    if (menu == null || menu.slots.isEmpty()) {
-                        Text(
-                            "Занятий нет",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        menu.slots.forEach { slot ->
-                            SlotRow(slot)
+                    Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(dayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(day.date.format(DateTimeFormatter.ofPattern("d MMMM", locale)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (isToday) {
+                                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary), shape = RoundedCornerShape(50)) {
+                                    Text("СЕГОДНЯ", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
-                    }
-                    menu?.notes?.forEach { note ->
-                        Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (menu == null || menu.slots.isEmpty()) {
+                            Text("Уроков нет", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            menu.slots.forEach { slot -> SlotRow(slot) }
+                        }
+                        menu?.notes?.forEach { note -> Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary) }
                     }
                 }
             }
         }
-        TextButton(onClick = onCopyInstructions, modifier = Modifier.fillMaxWidth()) {
-            Text("Инструкция для AI")
+
+        if (state.globalNotes.isNotEmpty()) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("Заметки", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    state.globalNotes.forEach { note -> Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
         }
+        TextButton(onClick = onCopyInstructions, modifier = Modifier.fillMaxWidth()) { Text("Инструкция для AI") }
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
@@ -1633,34 +1667,30 @@ private fun SpecialEventBanner(
 
 @Composable
 private fun SlotRow(slot: SlotEntry, modifier: Modifier = Modifier) {
-    Column(
+    Card(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = "${slot.label}. ${slot.text}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(
-                text = "${slot.startTime}–${slot.endTime}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-        slot.room?.takeIf { it.isNotBlank() }?.let {
-            Text("Кабинет: $it", style = MaterialTheme.typography.bodySmall)
-        }
-        slot.teacher?.takeIf { it.isNotBlank() }?.let {
-            Text("Учитель: $it", style = MaterialTheme.typography.bodySmall)
-        }
-        if (slot.tags.isNotEmpty()) {
-            Text(
-                text = "Дополнительно: ${slot.tags.joinToString()}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary
-            )
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.width(66.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(slot.startTime, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(slot.endTime, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("${slot.label}. ${slot.text}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                val details = buildList {
+                    slot.room?.takeIf { it.isNotBlank() }?.let { add("Кабинет $it") }
+                    slot.teacher?.takeIf { it.isNotBlank() }?.let { add(it) }
+                }
+                if (details.isNotEmpty()) {
+                    Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                if (slot.tags.isNotEmpty()) {
+                    Text(slot.tags.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
         }
     }
 }
