@@ -126,7 +126,7 @@ class MenuViewModel(
 
     private var currentSelection: MenuSelection? = null
     private var selectedWeekId: String? = null
-    private var suppressDownloadsFallback = false
+    private var userClearedSelection = false
     private var loadGeneration = 0L
 
     private fun writePastedJsonToAppStorage(app: Application, rawJson: String, rotaName: String): PastedRotaResult {
@@ -149,8 +149,8 @@ class MenuViewModel(
             preferences.menuSelectionFlow.collectLatest { selection ->
                 currentSelection = selection
                 selectedWeekId = null
-                val allowFallback = !suppressDownloadsFallback
-                suppressDownloadsFallback = false
+                val allowFallback = selection != null || !userClearedSelection
+                if (selection != null) userClearedSelection = false
                 performLoad(selection, allowDownloadsFallback = allowFallback)
             }
         }
@@ -547,7 +547,7 @@ class MenuViewModel(
 
     fun clearMenuSelection() {
         viewModelScope.launch {
-            suppressDownloadsFallback = true
+            userClearedSelection = true
             preferences.clearMenuSelection()
             currentSelection = null
             selectedWeekId = null
