@@ -640,6 +640,7 @@ class MenuViewModel(
                         fetchRemote = false
                     ).getOrNull()
                 }
+                if (requestGeneration != loadGeneration) return@onFailure
                 cachedResult?.let { cached ->
                     val previousStatus = _uiState.value.remoteStatus?.toSourceStatus()
                     val fallbackStatus = (cached.remoteStatus
@@ -668,31 +669,12 @@ class MenuViewModel(
                     remoteUrl = selection.remoteUrl
                 )
             } else if (selection != null) {
-                val fallbackResult = withContext(Dispatchers.IO) {
-                    repository.loadMenu(null, allowDownloadsFallback = false)
-                }
-                fallbackResult.onSuccess { fallback ->
-                    val resolvedLabel = resolveLabel(fallback.data.rotaName)
-                    updateStateWithMenu(
-                        menuData = fallback.data,
-                        selection = selection,
-                        selectionLabel = resolvedLabel,
-                        today = today,
-                        tomorrow = tomorrow,
-                        messageOverride = primaryError.message
-                            ?: "Couldn't load the selected rota. Showing the app downloads copy instead.",
-                        remoteStatus = null
-                    )
-                }.onFailure { fallbackError ->
-                    emitLoadError(
-                        message = fallbackError.message
-                            ?: primaryError.message
-                            ?: "Failed to load rota data.",
-                        selectionLabel = preferredLabel ?: "Custom rota",
-                        selectionType = selection.type,
-                        remoteUrl = selection.remoteUrl
-                    )
-                }
+                emitLoadError(
+                    message = primaryError.message ?: "Couldn't load the selected timetable. Choose the file again.",
+                    selectionLabel = preferredLabel ?: "Custom timetable",
+                    selectionType = selection.type,
+                    remoteUrl = selection.remoteUrl
+                )
             } else {
                 _uiState.emit(
                     MenuUiState(
