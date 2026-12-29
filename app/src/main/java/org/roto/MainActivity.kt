@@ -114,19 +114,19 @@ private fun colorSchemeFor(option: ThemeOption, mode: ThemeMode, systemDark: Boo
 }
 
 private val SchoolTimeDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF9AAEFF),
-    onPrimary = Color(0xFF101A35),
-    secondary = Color(0xFFB7C2E8),
-    onSecondary = Color(0xFF202944),
-    tertiary = Color(0xFF8FD3FF),
-    onTertiary = Color(0xFF08263A),
-    background = Color(0xFF090B10),
-    onBackground = Color(0xFFE9ECF5),
-    surface = Color(0xFF11151E),
-    onSurface = Color(0xFFE9ECF5),
-    surfaceVariant = Color(0xFF1C2330),
-    onSurfaceVariant = Color(0xFFC3CADB),
-    outline = Color(0xFF46516A)
+    primary = Color(0xFF6EE7B7),
+    onPrimary = Color(0xFF06291F),
+    secondary = Color(0xFF9ADFC2),
+    onSecondary = Color(0xFF123629),
+    tertiary = Color(0xFF43B88A),
+    onTertiary = Color(0xFF06291F),
+    background = Color(0xFF080D0B),
+    onBackground = Color(0xFFE7F4ED),
+    surface = Color(0xFF101914),
+    onSurface = Color(0xFFE7F4ED),
+    surfaceVariant = Color(0xFF1A2921),
+    onSurfaceVariant = Color(0xFFB7CBBE),
+    outline = Color(0xFF40594A)
 )
 
 private val ForestLightColorScheme = lightColorScheme(
