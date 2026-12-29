@@ -56,9 +56,14 @@ object RotoValidator {
         return issues
     }
 
-    private fun parseTime(value: String) = try {
-        LocalTime.parse(value)
-    } catch (_: DateTimeParseException) {
-        null
-    }
+    private fun parseTime(value: String) =
+        if (value.matches(Regex("""(?:[01]\d|2[0-3]):[0-5]\d"""))) {
+            try {
+                LocalTime.parse(value)
+            } catch (_: DateTimeParseException) {
+                null
+            }
+        } else {
+            null
+        }
 }

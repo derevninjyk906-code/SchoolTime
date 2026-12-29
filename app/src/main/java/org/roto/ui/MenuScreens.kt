@@ -290,7 +290,7 @@ fun MenuScreen(
                 renameCurrentText = state.selectedSourceLabel.orEmpty()
                 showRenameCurrent = true
             },
-            currentSelectionLabel = state.selectedSourceLabel.takeUnless { it == "No schedule selected" },
+            currentSelectionLabel = state.selectedSourceLabel.takeIf { state.selectedSourceType != null },
             sourceLabel = state.selectedSourceLabel,
             sourceType = state.selectedSourceType,
             remoteUrl = state.remoteUrl,
@@ -764,7 +764,7 @@ private fun MenuContent(
     modifier: Modifier = Modifier
 ) {
     val appTitle = state.selectedSourceLabel
-        .takeUnless { it.isNullOrBlank() || it == "No schedule selected" }
+        .takeIf { state.selectedSourceType != null && it.isNotBlank() }
         ?: state.rotaName.takeUnless { it.isBlank() }
         ?: "SchoolTime"
     val week = state.weekMenus.firstOrNull()
@@ -798,7 +798,7 @@ private fun MenuContent(
             onReload = onReload,
             onFetchRemote = onFetchRemote,
             onShareCurrentLocal = onShareCurrentLocal,
-            showClear = state.selectedSourceLabel != "No schedule selected",
+            showClear = state.selectedSourceType != null,
             onClearMenu = onBackToSetup,
             onRenameCurrent = onRenameCurrent,
             onOpenSettings = null
@@ -1777,13 +1777,13 @@ private fun LegalLinks(modifier: Modifier = Modifier) {
             runCatching { uriHandler.openUri(url) }
         }
     }
-    val appSiteUrl = "https://anicetuscer.github.io/roto/"
+    val projectUrl = "https://github.com/derevninjyk906-code/SchoolTime"
     TextButton(
-        onClick = { onOpenLink(appSiteUrl) },
+        onClick = { onOpenLink(projectUrl) },
         modifier = modifier
     ) {
         Text(
-            text = "Privacy & legal information",
+            text = "SchoolTime project on GitHub",
             style = MaterialTheme.typography.bodySmall
         )
     }

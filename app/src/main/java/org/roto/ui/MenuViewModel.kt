@@ -73,7 +73,7 @@ data class MenuUiState(
     val rotaName: String = "",
     val todayMenu: DayResult? = null,
     val tomorrowMenu: DayResult? = null,
-    val selectedSourceLabel: String = "No rota selected",
+    val selectedSourceLabel: String = "No schedule selected",
     val selectedSourceType: MenuSelectionType? = null,
     val remoteStatus: RemoteStatusUi? = null,
     val remoteUrl: String? = null,
@@ -126,6 +126,8 @@ class MenuViewModel(
 
     private var currentSelection: MenuSelection? = null
     private var selectedWeekId: String? = null
+    private var userClearedSelection = false
+    private var loadGeneration = 0L
 
     private fun writePastedJsonToAppStorage(app: Application, rawJson: String, rotaName: String): PastedRotaResult {
         val rotaDir = File(app.filesDir, "rotas").apply { if (!exists()) mkdirs() }
@@ -147,7 +149,9 @@ class MenuViewModel(
             preferences.menuSelectionFlow.collectLatest { selection ->
                 currentSelection = selection
                 selectedWeekId = null
-                performLoad(selection)
+                val allowFallback = selection != null || !userClearedSelection
+                if (selection != null) userClearedSelection = false
+                performLoad(selection, allowDownloadsFallback = allowFallback)
             }
         }
         viewModelScope.launch {
@@ -543,6 +547,7 @@ class MenuViewModel(
 
     fun clearMenuSelection() {
         viewModelScope.launch {
+            userClearedSelection = true
             preferences.clearMenuSelection()
             currentSelection = null
             selectedWeekId = null
@@ -571,8 +576,10 @@ class MenuViewModel(
     private suspend fun performLoad(
         selection: MenuSelection?,
         isManualRefresh: Boolean = false,
-        fetchRemote: Boolean = false
+        fetchRemote: Boolean = false,
+        allowDownloadsFallback: Boolean = true
     ) {
+        val requestGeneration = ++loadGeneration
         if (!isManualRefresh) {
             val warning = _uiState.value.setupMessage?.takeIf { it.isError && it.text.contains("cached", ignoreCase = true) }
             _uiState.emit(
@@ -602,9 +609,11 @@ class MenuViewModel(
         val primaryResult = withContext(Dispatchers.IO) {
             repository.loadMenu(
                 selection = selection,
+                allowDownloadsFallback = allowDownloadsFallback,
                 fetchRemote = fetchRemote && selection?.type == MenuSelectionType.REMOTE_LINK
             )
         }
+        if (requestGeneration != loadGeneration) return
         primaryResult.onSuccess { result ->
             val resolvedLabel = resolveLabel(result.data.rotaName)
             if (selection != null && resolvedLabel != preferredLabel && !resolvedLabel.isNullOrBlank()) {
@@ -631,6 +640,7 @@ class MenuViewModel(
                         fetchRemote = false
                     ).getOrNull()
                 }
+                if (requestGeneration != loadGeneration) return@onFailure
                 cachedResult?.let { cached ->
                     val previousStatus = _uiState.value.remoteStatus?.toSourceStatus()
                     val fallbackStatus = (cached.remoteStatus
@@ -659,38 +669,19 @@ class MenuViewModel(
                     remoteUrl = selection.remoteUrl
                 )
             } else if (selection != null) {
-                val fallbackResult = withContext(Dispatchers.IO) {
-                    repository.loadMenu(null)
-                }
-                fallbackResult.onSuccess { fallback ->
-                    val resolvedLabel = resolveLabel(fallback.data.rotaName)
-                    updateStateWithMenu(
-                        menuData = fallback.data,
-                        selection = selection,
-                        selectionLabel = resolvedLabel,
-                        today = today,
-                        tomorrow = tomorrow,
-                        messageOverride = primaryError.message
-                            ?: "Couldn't load the selected rota. Showing the app downloads copy instead.",
-                        remoteStatus = null
-                    )
-                }.onFailure { fallbackError ->
-                    emitLoadError(
-                        message = fallbackError.message
-                            ?: primaryError.message
-                            ?: "Failed to load rota data.",
-                        selectionLabel = preferredLabel ?: "Custom rota",
-                        selectionType = selection.type,
-                        remoteUrl = selection.remoteUrl
-                    )
-                }
+                emitLoadError(
+                    message = primaryError.message ?: "Couldn't load the selected timetable. Choose the file again.",
+                    selectionLabel = preferredLabel ?: "Custom timetable",
+                    selectionType = selection.type,
+                    remoteUrl = selection.remoteUrl
+                )
             } else {
                 _uiState.emit(
                     MenuUiState(
                         isLoading = false,
                         setupMessage = null,
                         hasMenuData = false,
-                        selectedSourceLabel = "No rota selected",
+                        selectedSourceLabel = "No schedule selected",
                         selectedSourceType = null,
                         remoteStatus = null,
                         remoteUrl = null,
