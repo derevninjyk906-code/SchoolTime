@@ -31,6 +31,11 @@ class RotoValidatorTest {
     }
 
     @Test
+    fun `rejects time values with seconds`() {
+        assertTrue(RotoValidator.validate(data(start = "08:30:00")).any { it.contains("invalid start_time") })
+    }
+
+    @Test
     fun `rejects lesson ending before it starts`() {
         assertTrue(RotoValidator.validate(data(start = "10:00", end = "09:15")).any { it.contains("end_time must be later") })
     }
