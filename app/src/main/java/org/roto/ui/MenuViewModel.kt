@@ -126,6 +126,8 @@ class MenuViewModel(
 
     private var currentSelection: MenuSelection? = null
     private var selectedWeekId: String? = null
+    private var suppressDownloadsFallback = false
+    private var loadGeneration = 0L
 
     private fun writePastedJsonToAppStorage(app: Application, rawJson: String, rotaName: String): PastedRotaResult {
         val rotaDir = File(app.filesDir, "rotas").apply { if (!exists()) mkdirs() }
@@ -147,7 +149,9 @@ class MenuViewModel(
             preferences.menuSelectionFlow.collectLatest { selection ->
                 currentSelection = selection
                 selectedWeekId = null
-                performLoad(selection)
+                val allowFallback = !suppressDownloadsFallback
+                suppressDownloadsFallback = false
+                performLoad(selection, allowDownloadsFallback = allowFallback)
             }
         }
         viewModelScope.launch {
@@ -543,6 +547,7 @@ class MenuViewModel(
 
     fun clearMenuSelection() {
         viewModelScope.launch {
+            suppressDownloadsFallback = true
             preferences.clearMenuSelection()
             currentSelection = null
             selectedWeekId = null
@@ -571,8 +576,10 @@ class MenuViewModel(
     private suspend fun performLoad(
         selection: MenuSelection?,
         isManualRefresh: Boolean = false,
-        fetchRemote: Boolean = false
+        fetchRemote: Boolean = false,
+        allowDownloadsFallback: Boolean = true
     ) {
+        val requestGeneration = ++loadGeneration
         if (!isManualRefresh) {
             val warning = _uiState.value.setupMessage?.takeIf { it.isError && it.text.contains("cached", ignoreCase = true) }
             _uiState.emit(
@@ -602,9 +609,11 @@ class MenuViewModel(
         val primaryResult = withContext(Dispatchers.IO) {
             repository.loadMenu(
                 selection = selection,
+                allowDownloadsFallback = allowDownloadsFallback,
                 fetchRemote = fetchRemote && selection?.type == MenuSelectionType.REMOTE_LINK
             )
         }
+        if (requestGeneration != loadGeneration) return
         primaryResult.onSuccess { result ->
             val resolvedLabel = resolveLabel(result.data.rotaName)
             if (selection != null && resolvedLabel != preferredLabel && !resolvedLabel.isNullOrBlank()) {
@@ -660,7 +669,7 @@ class MenuViewModel(
                 )
             } else if (selection != null) {
                 val fallbackResult = withContext(Dispatchers.IO) {
-                    repository.loadMenu(null)
+                    repository.loadMenu(null, allowDownloadsFallback = false)
                 }
                 fallbackResult.onSuccess { fallback ->
                     val resolvedLabel = resolveLabel(fallback.data.rotaName)
@@ -690,7 +699,7 @@ class MenuViewModel(
                         isLoading = false,
                         setupMessage = null,
                         hasMenuData = false,
-                        selectedSourceLabel = "No rota selected",
+                        selectedSourceLabel = "No schedule selected",
                         selectedSourceType = null,
                         remoteStatus = null,
                         remoteUrl = null,
