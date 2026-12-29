@@ -73,7 +73,7 @@ data class MenuUiState(
     val rotaName: String = "",
     val todayMenu: DayResult? = null,
     val tomorrowMenu: DayResult? = null,
-    val selectedSourceLabel: String = "No rota selected",
+    val selectedSourceLabel: String = "No schedule selected",
     val selectedSourceType: MenuSelectionType? = null,
     val remoteStatus: RemoteStatusUi? = null,
     val remoteUrl: String? = null,
