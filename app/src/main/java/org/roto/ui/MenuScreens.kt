@@ -1777,13 +1777,13 @@ private fun LegalLinks(modifier: Modifier = Modifier) {
             runCatching { uriHandler.openUri(url) }
         }
     }
-    val appSiteUrl = "https://anicetuscer.github.io/roto/"
+    val projectUrl = "https://github.com/derevninjyk906-code/SchoolTime"
     TextButton(
-        onClick = { onOpenLink(appSiteUrl) },
+        onClick = { onOpenLink(projectUrl) },
         modifier = modifier
     ) {
         Text(
-            text = "Privacy & legal information",
+            text = "SchoolTime project on GitHub",
             style = MaterialTheme.typography.bodySmall
         )
     }
